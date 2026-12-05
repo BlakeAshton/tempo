@@ -15,11 +15,26 @@ public partial class MainWindow : Window
         ApplyMotionPreference();
         // Pick up a change to the Windows setting whenever the user returns to the app.
         Activated += (_, _) => ApplyMotionPreference();
+        DataContextChanged += (_, _) => ApplyResponsiveState(ClientSize);
+        SizeChanged += (_, e) => ApplyResponsiveState(e.NewSize);
         // Tunnel so shortcuts win over a focused button's own Enter handling.
         AddHandler(KeyDownEvent, OnShortcutKeyDown, RoutingStrategies.Tunnel);
     }
 
     private void ApplyMotionPreference() => Classes.Set("reduce-motion", Motion.Reduced);
+
+    // Thresholds sit between the 1000x600 minimum and the 1280x820 default layout.
+    internal const double CompactWidth = 1180;
+    internal const double ShortHeight = 700;
+
+    private void ApplyResponsiveState(Avalonia.Size size)
+    {
+        var compact = size.Width < CompactWidth;
+        Classes.Set("compact", compact);
+        Classes.Set("short", size.Height < ShortHeight);
+        Shell.ColumnDefinitions[0].Width = new GridLength(compact ? 208 : 240);
+        if (DataContext is MainViewModel vm) vm.IsCompact = compact;
+    }
 
     private void OnShortcutKeyDown(object? sender, KeyEventArgs e)
     {

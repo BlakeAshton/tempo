@@ -5,19 +5,44 @@
              x:Class="Tempo.Desktop.Views.CalendarPageView"
              x:DataType="vm:CalendarPageViewModel">
   <Grid>
-    <!-- Day / Year placeholder -->
-    <StackPanel IsVisible="{Binding IsPlaceholder}" Margin="32" Spacing="6">
-      <TextBlock Classes="title" Text="{Binding Title}" />
-      <TextBlock Classes="subtitle" Text="{Binding Subtitle}" />
-    </StackPanel>
-
+    <!-- Year: twelve month cards -->
+    <ScrollViewer IsVisible="{Binding IsYear}" VerticalScrollBarVisibility="Auto">
+      <ItemsControl ItemsSource="{Binding YearMonths}" Margin="24,16,24,28">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><UniformGrid Columns="4" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:YearMonth">
+            <Border Classes="year-card" Classes.current="{Binding IsCurrent}">
+              <StackPanel Spacing="6">
+                <Button Classes="year-month-title" Content="{Binding Title}" Command="{Binding OpenCommand}"
+                        Classes.current="{Binding IsCurrent}" />
+                <ItemsControl ItemsSource="{Binding Days}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><UniformGrid Columns="7" /></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:YearDay">
+                      <Button Classes="mini-day year" Content="{Binding DayNumber}" Command="{Binding OpenCommand}"
+                              Classes.selected="{Binding IsToday}" Classes.has-events="{Binding HasEvents}"
+                              IsHitTestVisible="{Binding InMonth}" Focusable="{Binding InMonth}"
+                              AutomationProperties.Name="{Binding Label}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
     <!-- Agenda -->
     <Grid IsVisible="{Binding IsAgenda}">
       <ScrollViewer x:Name="AgendaScroller" VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasAgendaEvents}">
         <ItemsControl ItemsSource="{Binding AgendaDays}" Margin="28,20,28,32">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:AgendaDay">
-              <Grid ColumnDefinitions="132,*" Margin="0,0,0,6">
+              <Grid ColumnDefinitions="168,*" Margin="0,0,0,6">
                 <Button Classes="agenda-day" Classes.today="{Binding IsToday}" Command="{Binding OpenDayCommand}"
                         ToolTip.Tip="Open this day" AutomationProperties.Name="{Binding DateText, StringFormat='Open {0}'}">
                   <StackPanel Spacing="1" HorizontalAlignment="Left">
@@ -28,7 +53,7 @@
                     </Border>
                   </StackPanel>
                 </Button>
-                <Border Grid.Column="1" Classes="agenda-group" Classes.today="{Binding IsToday}">
+                <Border Grid.Column="1" Classes="agenda-group" Classes.today="{Binding IsToday}" VerticalAlignment="Top">
                   <Grid>
                     <TextBlock Classes="caption" Text="No events" IsVisible="{Binding IsEmpty}" Margin="4,2" />
                     <ItemsControl ItemsSource="{Binding Events}" IsVisible="{Binding HasEvents}">

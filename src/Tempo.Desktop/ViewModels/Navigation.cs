@@ -69,26 +69,28 @@ public static class CalendarMath
         _ => date.AddYears(direction),
     };
 
-    public static string Title(DateOnly date, CalendarViewMode mode)
+    // Compact titles drop the year so they fit beside the toolbar controls in a narrow window.
+    public static string Title(DateOnly date, CalendarViewMode mode, bool compact = false)
     {
         var c = CultureInfo.CurrentCulture;
         switch (mode)
         {
             case CalendarViewMode.Day:
-                return date.ToString("dddd, MMMM d, yyyy", c);
+                return compact ? date.ToString("ddd, MMM d", c) : date.ToString("dddd, MMMM d, yyyy", c);
             case CalendarViewMode.Week:
                 var s = WeekStart(date);
                 var e = s.AddDays(6);
+                if (compact) return s.Month == e.Month ? $"{s.ToString("MMM d", c)} – {e.Day}" : $"{s.ToString("MMM d", c)} – {e.ToString("MMM d", c)}";
                 if (s.Year != e.Year) return $"{s.ToString("MMM d, yyyy", c)} – {e.ToString("MMM d, yyyy", c)}";
                 if (s.Month != e.Month) return $"{s.ToString("MMM d", c)} – {e.ToString("MMM d", c)}, {e.Year}";
                 return $"{s.ToString("MMMM d", c)} – {e.Day}, {e.Year}";
             case CalendarViewMode.Month:
-                return date.ToString("MMMM yyyy", c);
+                return date.ToString(compact ? "MMM yyyy" : "MMMM yyyy", c);
             case CalendarViewMode.Agenda:
                 var a = date.AddDays(Agenda.Days - 1);
-                return a.Year == date.Year
-                    ? $"{date.ToString("MMM d", c)} – {a.ToString("MMM d", c)}, {a.Year}"
-                    : $"{date.ToString("MMM d, yyyy", c)} – {a.ToString("MMM d, yyyy", c)}";
+                return compact
+                    ? $"{date.ToString("MMM d", c)} – {a.ToString("MMM d", c)}"
+                    : $"{date.ToString("MMM d", c)} – {a.ToString("MMM d, yyyy", c)}";
             default:
                 return date.Year.ToString(c);
         }
@@ -161,6 +163,14 @@ public sealed class CalendarPageViewModel : ViewModelBase
             HasAgendaEvents = AgendaDays.Any(d => d.HasEvents);
         }
         else AgendaDays = [];
+
+        if (mode == CalendarViewMode.Year)
+        {
+            var dates = Load(source, new DateOnly(anchor.Year, 1, 1), new DateOnly(anchor.Year, 12, 31)).Keys.ToHashSet();
+            var a = _scheduler as IEventActions;
+            YearMonths = YearCalendar.Build(anchor.Year, today, dates, a is null ? null : a.ShowDay, a is null ? null : a.ShowMonth);
+        }
+        else YearMonths = [];
 
         WeekdayHeaders = CalendarMath.WeekdayHeaders();
         Hours = Enumerable.Range(0, 24)
@@ -256,7 +266,8 @@ public sealed class CalendarPageViewModel : ViewModelBase
     public string Subtitle { get; }
     public bool IsWeek => Mode == CalendarViewMode.Week;
     public bool IsTimeGrid => Mode is CalendarViewMode.Week or CalendarViewMode.Day;
-    public bool IsPlaceholder => Mode == CalendarViewMode.Year;
+    public bool IsYear => Mode == CalendarViewMode.Year;
+    public IReadOnlyList<YearMonth> YearMonths { get; }
     public bool IsMonth => Mode == CalendarViewMode.Month;
     public IReadOnlyList<MonthCell> MonthCells { get; }
     public IReadOnlyList<string> WeekdayHeaders { get; }

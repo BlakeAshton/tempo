@@ -140,6 +140,13 @@ public sealed class MainViewModel : ViewModelBase, IEventActions
         else SelectView(CalendarViewMode.Day);
     }
 
+    public void ShowMonth(DateOnly date)
+    {
+        _anchor = date;
+        if (_selected.Mode == CalendarViewMode.Month) Refresh();
+        else SelectView(CalendarViewMode.Month);
+    }
+
     public void ShowMenu(EventItem item, double x, double y)
     {
         if (HasOverlay || IsDragging) return;
@@ -206,7 +213,16 @@ public sealed class MainViewModel : ViewModelBase, IEventActions
         private set => Set(ref _currentPage, value);
     }
 
-    public string RangeTitle => CalendarMath.Title(_anchor, _selected.Mode);
+    public string RangeTitle => CalendarMath.Title(_anchor, _selected.Mode, _isCompact);
+
+    private bool _isCompact;
+
+    /// <summary>True in a narrow window; the toolbar then uses shorter titles and labels.</summary>
+    public bool IsCompact
+    {
+        get => _isCompact;
+        set { if (Set(ref _isCompact, value)) OnChanged(nameof(RangeTitle)); }
+    }
 
     private CalendarPageViewModel CreatePage(CalendarViewMode mode) => new(mode, _anchor, DateTime.Now, _source, this);
 

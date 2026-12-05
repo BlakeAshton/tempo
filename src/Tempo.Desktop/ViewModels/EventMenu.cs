@@ -14,6 +14,7 @@ public interface IEventActions : IEventScheduler
     void SetColor(EventItem item, int colorIndex);
     void ShowMenu(EventItem item, double x, double y);
     void ShowDay(DateOnly date);
+    void ShowMonth(DateOnly date);
     CalendarOption? CalendarOf(EventItem item);
 }
 

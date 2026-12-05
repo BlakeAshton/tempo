@@ -1,6 +1,25 @@
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:Tempo.Desktop.Views">
   <!-- Reusable glass form controls and the popover surface. Tokens only; no hard-coded palette. -->
+
+  <!-- Fluent's CalendarDatePicker draws a mini calendar from three borders, a dot and today's day number, which
+       collapses into a stray "• 6" at this scale. Swap its button template for TEMPO's vector calendar icon. -->
+  <Style Selector="CalendarDatePicker.field /template/ Button#PART_Button">
+    <Setter Property="Width" Value="28" />
+    <Setter Property="Margin" Value="0,0,6,0" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="Transparent" Width="28" Height="28" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <views:Icon Kind="Day" Size="16" Foreground="{DynamicResource SecondaryTextBrush}"
+                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="CalendarDatePicker.field:pointerover /template/ Button#PART_Button views|Icon">
+    <Setter Property="Foreground" Value="{DynamicResource ActionBrush}" />
+  </Style>
 
   <!-- Popover: layered glass card that fades and rises in. Add the "open" class to show it. -->
   <Style Selector="Border.popover">

@@ -4,14 +4,14 @@
         xmlns:views="using:Tempo.Desktop.Views"
         x:Class="Tempo.Desktop.Views.MainWindow"
         x:DataType="vm:MainViewModel"
-        Title="TEMPO" Width="1280" Height="820" MinWidth="900" MinHeight="560"
+        Title="TEMPO" Width="1280" Height="820" MinWidth="1000" MinHeight="600"
         ExtendClientAreaToDecorationsHint="True"
         ExtendClientAreaChromeHints="PreferSystemChrome"
         ExtendClientAreaTitleBarHeightHint="-1"
         Background="{DynamicResource BackdropBrush}"
         Foreground="{DynamicResource PrimaryTextBrush}">
   <Grid>
-  <Grid ColumnDefinitions="240,*" Margin="16,36,16,16" ColumnSpacing="16">
+  <Grid x:Name="Shell" ColumnDefinitions="240,*" Margin="16,36,16,16" ColumnSpacing="16">
     <!-- Sidebar -->
     <Border Grid.Column="0" Classes="glass" Padding="16">
       <DockPanel>
@@ -111,7 +111,7 @@
                     ToolTip.Tip="{x:Static vm:Tips.NewEvent}" AutomationProperties.Name="New event">
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <views:Icon Kind="Plus" Size="16" />
-                <TextBlock Text="New event" VerticalAlignment="Center" />
+                <TextBlock Classes="new-event-label" Text="New event" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
           </StackPanel>

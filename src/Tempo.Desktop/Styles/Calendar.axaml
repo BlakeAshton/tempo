@@ -264,4 +264,29 @@
     <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
     <Setter Property="BorderThickness" Value="1.5" />
   </Style>
-</Styles>
+  <!-- Year view: month cards reuse the mini-calendar day button at a smaller size. -->
+  <Style Selector="Border.year-card">
+    <Setter Property="Margin" Value="6" />
+    <Setter Property="Padding" Value="12,10,12,12" />
+    <Setter Property="CornerRadius" Value="16" />
+    <Setter Property="Background" Value="{DynamicResource GlassBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GlassBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Border.year-card.current">
+    <Setter Property="BorderBrush" Value="{DynamicResource ActionBrush}" />
+  </Style>
+  <Style Selector="Button.year-month-title">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="4,2" />
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+  <Style Selector="Button.year-month-title.current"><Setter Property="Foreground" Value="{DynamicResource ActionBrush}" /></Style>
+  <Style Selector="Button.year-month-title:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource AccentTintBrush}" /></Style>
+  <Style Selector="Button.mini-day.year"><Setter Property="Height" Value="26" /></Style>
+  <Style Selector="Button.mini-day.year /template/ Border#Disc"><Setter Property="Width" Value="24" /><Setter Property="Height" Value="24" /><Setter Property="CornerRadius" Value="12" /></Style>
+  <Style Selector="Button.mini-day.year /template/ TextBlock"><Setter Property="FontSize" Value="11" /></Style>
+  <Style Selector="Button.mini-day.year /template/ Border#Dot"><Setter Property="Width" Value="3" /><Setter Property="Height" Value="3" /></Style></Styles>

@@ -94,11 +94,16 @@
   </Style>
   <Style Selector="ListBox.segmented ListBoxItem">
     <Setter Property="CornerRadius" Value="{DynamicResource RadiusPill}" />
-    <Setter Property="Padding" Value="16,6" />
+    <Setter Property="Padding" Value="12,6" />
     <Setter Property="Margin" Value="0" />
   </Style>
   <Style Selector="ListBox.segmented ListBoxItem:selected /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource ActionBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
   </Style>
+
+  <!-- Responsive states set by MainWindow: "compact" = narrow window, "short" = low window. -->
+  <Style Selector="Window.compact TextBlock.new-event-label"><Setter Property="IsVisible" Value="False" /></Style>
+  <Style Selector="Window.compact ListBox.segmented ListBoxItem"><Setter Property="Padding" Value="9,6" /></Style>
+  <Style Selector="Window.short Border.mini-calendar"><Setter Property="IsVisible" Value="False" /></Style>
 </Styles>

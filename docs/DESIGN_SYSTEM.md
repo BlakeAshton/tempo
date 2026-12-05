@@ -45,3 +45,9 @@ Ctrl+F or the toolbar opens a frosted-glass overlay. Multi-term, case-insensitiv
 ## Agenda view
 
 Ctrl+5 shows 30 consecutive dates from the viewed date (Previous/Next page by 30 days). Each date has a rail (weekday, date, Today pill; click opens Day view) and a glass group of events: all-day first, then by time, with colour bar, location and time or an All day tag. Empty days read 'No events'. Rows reuse the event gestures (click selects, double-click or Enter opens details, right-click menu); dragging is disabled.
+
+## Year view and responsive layout
+
+- **Year**: twelve `year-card` glass cards built by `YearCalendar.Build` (reuses `CalendarMath.MonthCells`). Day buttons reuse `mini-day` with the `year` size modifier; today is filled with `ActionBrush`, the current month card gets an `ActionBrush` outline, and event days show a dot. A month title opens Month view; a day opens Day view.
+- **Responsive**: `MainWindow` sets `compact` (< 1180 wide) and `short` (< 700 high) classes. Compact collapses the New event label, tightens the view tabs, narrows the sidebar to 208 and switches `CalendarMath.Title` to short forms. Short hides the sidebar mini-calendar so navigation stays reachable. Minimum window size is 1000x600.
+- **Date pickers**: `CalendarDatePicker.field` replaces Fluent's pictogram button with the TEMPO `Day` icon.
