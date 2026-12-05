@@ -8,11 +8,15 @@ namespace Tempo.Desktop.ViewModels;
 public sealed class EventItem : ViewModelBase
 {
     private bool _isSelected;
+    private bool _isDragging;
 
     public EventItem(SampleEvent source, Action<EventItem> onSelect)
     {
         Title = source.Title;
         OwnerId = source.OwnerId;
+        Date = source.Date;
+        Palette = source.Palette;
+        Location = source.Location;
         IsAllDay = source.IsAllDay;
         StartMinutes = (int)source.Start.ToTimeSpan().TotalMinutes;
         EndMinutes = (int)source.End.ToTimeSpan().TotalMinutes;
@@ -30,6 +34,10 @@ public sealed class EventItem : ViewModelBase
     public string Title { get; }
     /// <summary>Set only for events created in the app; sample events are read-only.</summary>
     public Guid? OwnerId { get; }
+    public DateOnly Date { get; }
+    public int Palette { get; }
+    public string Location { get; }
+    public bool HasLocation => !string.IsNullOrWhiteSpace(Location);
     public bool IsAllDay { get; }
     public int StartMinutes { get; }
     public int EndMinutes { get; }
@@ -51,6 +59,13 @@ public sealed class EventItem : ViewModelBase
     {
         get => _isSelected;
         set => Set(ref _isSelected, value);
+    }
+
+    /// <summary>True while this chip is being dragged; it dims so the live preview reads as the "real" one.</summary>
+    public bool IsDragging
+    {
+        get => _isDragging;
+        set => Set(ref _isDragging, value);
     }
 
     private static string Clock(TimeOnly t) => t.ToString("h:mm tt", CultureInfo.CurrentCulture);

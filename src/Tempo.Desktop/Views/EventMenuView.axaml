@@ -1,0 +1,86 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tempo.Desktop.ViewModels"
+             xmlns:local="using:Tempo.Desktop.Views"
+             x:Class="Tempo.Desktop.Views.EventMenuView"
+             x:DataType="vm:EventMenuViewModel"
+             IsVisible="False">
+  <Grid>
+    <!-- Invisible scrim: a click anywhere outside the menu dismisses it. -->
+    <Border x:Name="Scrim" Classes="scrim clear" />
+
+    <Border x:Name="Card" Classes="popover" Width="248" HorizontalAlignment="Left" VerticalAlignment="Top"
+            RenderTransformOrigin="0%,0%">
+      <StackPanel Margin="8" Spacing="2">
+        <StackPanel Margin="10,8,10,8" Spacing="1">
+          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="{Binding Subtitle}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"
+                     TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+        <Border Classes="divider" Margin="6,0,6,4" />
+
+        <Button x:Name="EditButton" Classes="menu-item" Command="{Binding EditCommand}"
+                ToolTip.Tip="{Binding EditTip}" AutomationProperties.Name="Edit event">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <local:Icon Kind="Edit" Size="16" />
+            <TextBlock Grid.Column="1" Text="Edit" />
+            <TextBlock Grid.Column="2" Text="Enter" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
+          </Grid>
+        </Button>
+        <Button Classes="menu-item" Command="{Binding DuplicateCommand}"
+                ToolTip.Tip="{Binding DuplicateTip}" AutomationProperties.Name="Duplicate event">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <local:Icon Kind="Copy" Size="16" />
+            <TextBlock Grid.Column="1" Text="Duplicate" />
+            <TextBlock Grid.Column="2" Text="Ctrl+D" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
+          </Grid>
+        </Button>
+        <Button Classes="menu-item danger" Command="{Binding DeleteCommand}"
+                ToolTip.Tip="{Binding DeleteTip}" AutomationProperties.Name="Delete event">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <local:Icon Kind="Trash" Size="16" />
+            <TextBlock Grid.Column="1" Text="Delete" />
+            <TextBlock Grid.Column="2" Text="Del" FontSize="12" Opacity="0.7" />
+          </Grid>
+        </Button>
+
+        <Border Classes="divider" Margin="6,4" />
+        <TextBlock Classes="field-label" Text="Colour" Margin="10,2,10,2" />
+        <ItemsControl ItemsSource="{Binding Swatches}" Margin="6,0,6,2">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ColorSwatch">
+              <Button Classes="swatch" Classes.selected="{Binding IsSelected}" Command="{Binding PickCommand}"
+                      ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}">
+                <Grid Width="26" Height="26">
+                  <Ellipse Classes="ring" Classes.selected="{Binding IsSelected}" Width="26" Height="26" StrokeThickness="2" Stroke="{Binding Accent}" />
+                  <Ellipse Width="16" Height="16" Fill="{Binding Accent}" />
+                </Grid>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Border Classes="divider" Margin="6,4" />
+        <TextBlock Classes="field-label" Text="Calendar" Margin="10,2,10,2" />
+        <ItemsControl ItemsSource="{Binding Calendars}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:CalendarChoice">
+              <Button Classes="menu-item" Command="{Binding PickCommand}" Padding="10,6"
+                      AutomationProperties.Name="{Binding Name}">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                  <Ellipse Width="10" Height="10" Fill="{Binding Accent}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding Name}" />
+                  <local:Icon Grid.Column="2" Kind="Check" Size="14" IsVisible="{Binding IsCurrent}"
+                              Foreground="{DynamicResource ActionBrush}" />
+                </Grid>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

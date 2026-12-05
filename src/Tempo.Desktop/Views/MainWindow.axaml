@@ -140,5 +140,6 @@
   <views:SearchView DataContext="{Binding Search}" />
   <views:SettingsView DataContext="{Binding Settings}" />
   <views:ConfirmView DataContext="{Binding Confirm}" />
+  <views:EventMenuView DataContext="{Binding Menu}" />
   </Grid>
 </Window>

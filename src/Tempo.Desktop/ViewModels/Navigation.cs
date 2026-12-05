@@ -4,7 +4,7 @@ using Tempo.Desktop.Sample;
 
 namespace Tempo.Desktop.ViewModels;
 
-public enum CalendarViewMode { Day, Week, Month, Year }
+public enum CalendarViewMode { Day, Week, Month, Year, Agenda }
 
 public sealed record NavItem(string Title, CalendarViewMode Mode)
 {
@@ -65,6 +65,7 @@ public static class CalendarMath
         CalendarViewMode.Day => date.AddDays(direction),
         CalendarViewMode.Week => date.AddDays(7 * direction),
         CalendarViewMode.Month => date.AddMonths(direction),
+        CalendarViewMode.Agenda => date.AddDays(Agenda.Days * direction),
         _ => date.AddYears(direction),
     };
 
@@ -83,17 +84,23 @@ public static class CalendarMath
                 return $"{s.ToString("MMMM d", c)} – {e.Day}, {e.Year}";
             case CalendarViewMode.Month:
                 return date.ToString("MMMM yyyy", c);
+            case CalendarViewMode.Agenda:
+                var a = date.AddDays(Agenda.Days - 1);
+                return a.Year == date.Year
+                    ? $"{date.ToString("MMM d", c)} – {a.ToString("MMM d", c)}, {a.Year}"
+                    : $"{date.ToString("MMM d, yyyy", c)} – {a.ToString("MMM d, yyyy", c)}";
             default:
                 return date.Year.ToString(c);
         }
     }
 
-    public static IReadOnlyList<DayColumn> WeekDays(DateOnly date, DateTime now)
+    // Week shows seven columns, Day just the anchor date; both use the same time grid.
+    public static IReadOnlyList<DayColumn> WeekDays(DateOnly date, DateTime now, CalendarViewMode mode = CalendarViewMode.Week)
     {
         var today = DateOnly.FromDateTime(now);
         var offset = now.TimeOfDay.TotalHours * HourHeight;
-        var start = WeekStart(date);
-        return Enumerable.Range(0, 7).Select(i =>
+        var start = mode == CalendarViewMode.Day ? date : WeekStart(date);
+        return Enumerable.Range(0, mode == CalendarViewMode.Day ? 1 : 7).Select(i =>
         {
             var d = start.AddDays(i);
             return new DayColumn(d, d == today, d.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday, offset);
@@ -103,19 +110,23 @@ public static class CalendarMath
 
 public sealed class CalendarPageViewModel : ViewModelBase
 {
+    private readonly IEventScheduler? _scheduler;
+
     public CalendarPageViewModel(CalendarViewMode mode) : this(mode, DateOnly.FromDateTime(DateTime.Today), DateTime.Now) { }
 
-    public CalendarPageViewModel(CalendarViewMode mode, DateOnly anchor, DateTime now, ISampleEventSource? events = null)
+    public CalendarPageViewModel(CalendarViewMode mode, DateOnly anchor, DateTime now, ISampleEventSource? events = null,
+        IEventScheduler? scheduler = null)
     {
+        _scheduler = scheduler;
         Mode = mode;
         Title = mode.ToString();
         Subtitle = $"{mode} view — layout arrives in a later milestone.";
         var source = events ?? new SampleEventSource();
         var today = DateOnly.FromDateTime(now);
 
-        if (mode == CalendarViewMode.Week)
+        if (mode is CalendarViewMode.Week or CalendarViewMode.Day)
         {
-            var days = CalendarMath.WeekDays(anchor, now);
+            var days = CalendarMath.WeekDays(anchor, now, mode);
             var byDate = Load(source, days[0].Date, days[^1].Date);
             WeekDays = days.Select(d =>
             {
@@ -142,6 +153,15 @@ public sealed class CalendarPageViewModel : ViewModelBase
         }
         else MonthCells = [];
 
+        if (mode == CalendarViewMode.Agenda)
+        {
+            var byDate = Load(source, anchor, anchor.AddDays(Agenda.Days - 1));
+            AgendaDays = Agenda.Build(byDate.Values.SelectMany(x => x), anchor, today,
+                openDay: (_scheduler as IEventActions) is { } a ? a.ShowDay : null);
+            HasAgendaEvents = AgendaDays.Any(d => d.HasEvents);
+        }
+        else AgendaDays = [];
+
         WeekdayHeaders = CalendarMath.WeekdayHeaders();
         Hours = Enumerable.Range(0, 24)
             .Select(h => h == 0 ? "" : DateTime.Today.AddHours(h).ToString("h tt", CultureInfo.CurrentCulture))
@@ -149,6 +169,10 @@ public sealed class CalendarPageViewModel : ViewModelBase
     }
 
     public bool HasAllDay { get; }
+    public IReadOnlyList<AgendaDay> AgendaDays { get; }
+    public bool HasAgendaEvents { get; }
+    public bool IsAgenda => Mode == CalendarViewMode.Agenda;
+    public bool ShowAgendaEmpty => IsAgenda && !HasAgendaEvents;
 
     // All-day first, then by start time.
     private Dictionary<DateOnly, List<EventItem>> Load(ISampleEventSource source, DateOnly from, DateOnly to) =>
@@ -179,11 +203,60 @@ public sealed class CalendarPageViewModel : ViewModelBase
         OnChanged(nameof(SelectedEvent));
     }
 
+    /// <summary>Selects the chip for an in-memory event, e.g. one that was just dropped.</summary>
+    public void SelectOwner(Guid id)
+    {
+        var item = WeekDays.SelectMany(d => d.Timed.Concat(d.AllDay))
+            .Concat(MonthCells.SelectMany(c => c.VisibleEvents))
+            .Concat(AgendaDays.SelectMany(d => d.Events))
+            .FirstOrDefault(e => e.OwnerId == id);
+        if (item is not null) EnsureSelected(item);
+    }
+
+    // Unlike a click, never toggles: double-click and right-click must leave the chip selected.
+    private void EnsureSelected(EventItem item)
+    {
+        if (!ReferenceEquals(_selected, item)) Select(item);
+    }
+
+    /// <summary>Double-click: select the chip and open its details.</summary>
+    public void Open(EventItem item)
+    {
+        if (_scheduler is not IEventActions actions) return;
+        EnsureSelected(item);
+        actions.Edit(item);
+    }
+
+    /// <summary>Right-click: select the chip and show its menu at a window position.</summary>
+    public void OpenMenu(EventItem item, double x, double y)
+    {
+        if (_scheduler is not IEventActions actions) return;
+        EnsureSelected(item);
+        actions.ShowMenu(item, x, y);
+    }
+
+    public EventDragSession? Drag { get; private set; }
+    public bool IsDragging => Drag is { IsActive: true };
+
+    /// <summary>Starts dragging a chip. Null if one is already in flight or the chip can't be changed that way.</summary>
+    public EventDragSession? BeginDrag(EventItem item, DragKind kind, int pressMinute)
+    {
+        if (_scheduler is null || IsDragging || IsAgenda) return null;
+        var session = EventDragSession.TryStart(item, kind, pressMinute, IsTimeGrid, _scheduler);
+        if (session is null) return null;
+        session.Finished += () => { if (ReferenceEquals(Drag, session)) Drag = null; };
+        Drag = session;
+        return session;
+    }
+
+    public void CancelDrag() => Drag?.Cancel();
+
     public CalendarViewMode Mode { get; }
     public string Title { get; }
     public string Subtitle { get; }
     public bool IsWeek => Mode == CalendarViewMode.Week;
-    public bool IsPlaceholder => Mode is CalendarViewMode.Day or CalendarViewMode.Year;
+    public bool IsTimeGrid => Mode is CalendarViewMode.Week or CalendarViewMode.Day;
+    public bool IsPlaceholder => Mode == CalendarViewMode.Year;
     public bool IsMonth => Mode == CalendarViewMode.Month;
     public IReadOnlyList<MonthCell> MonthCells { get; }
     public IReadOnlyList<string> WeekdayHeaders { get; }

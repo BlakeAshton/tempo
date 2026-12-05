@@ -147,6 +147,44 @@
     <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
   </Style>
 
+  <!-- Event context menu: rows, colour swatches and calendar choices share the same soft hover. -->
+  <Style Selector="Border.scrim.clear"><Setter Property="Background" Value="Transparent" /></Style>
+  <Style Selector="Button.menu-item">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="10,7" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSm}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="Button.menu-item:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentTintBrush}" />
+  </Style>
+  <Style Selector="Button.menu-item:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+  </Style>
+  <Style Selector="Button.menu-item:focus-visible /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentTintBrush}" />
+  </Style>
+  <Style Selector="Button.menu-item.danger"><Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" /></Style>
+
+  <Style Selector="Button.swatch">
+    <Setter Property="Width" Value="26" />
+    <Setter Property="Height" Value="26" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="13" />
+  </Style>
+  <Style Selector="Ellipse.ring">
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.15" /></Transitions></Setter>
+  </Style>
+  <Style Selector="Ellipse.ring.selected"><Setter Property="Opacity" Value="1" /></Style>
+  <Style Selector="Button.swatch:pointerover Ellipse.ring:not(.selected)"><Setter Property="Opacity" Value="0.45" /></Style>
+  <Style Selector="Button.swatch:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="Transparent" /></Style>
+
   <Style Selector="Button.glass-button.primary:disabled /template/ ContentPresenter">
     <Setter Property="Opacity" Value="0.4" />
   </Style>

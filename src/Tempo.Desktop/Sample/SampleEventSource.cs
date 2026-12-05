@@ -1,6 +1,7 @@
 namespace Tempo.Desktop.Sample;
 
-public sealed record SampleEvent(string Title, DateOnly Date, TimeOnly Start, TimeOnly End, bool IsAllDay, int Palette, Guid? OwnerId = null);
+public sealed record SampleEvent(string Title, DateOnly Date, TimeOnly Start, TimeOnly End, bool IsAllDay, int Palette, Guid? OwnerId = null,
+    string Location = "", string Description = "");
 
 /// <summary>Visual-development data only. Never backed by persistence or sync.</summary>
 public interface ISampleEventSource

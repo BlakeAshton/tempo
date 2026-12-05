@@ -21,6 +21,11 @@ public sealed record UserEvent(
     ReminderOption Reminder)
 {
     public Guid Id { get; init; } = Guid.NewGuid();
+
+    /// <summary>A colour chosen for this event alone; null means it follows its calendar.</summary>
+    public int? ColorIndex { get; init; }
+
+    public int Palette => ColorIndex ?? Calendar.Palette;
 }
 
 public sealed class InMemoryEventStore : ISampleEventSource
@@ -49,27 +54,52 @@ public sealed class InMemoryEventStore : ISampleEventSource
         {
             var first = DateOnly.FromDateTime(e.Start);
             var last = DateOnly.FromDateTime(e.End);
-            if (!e.IsAllDay && last > first && TimeOnly.FromDateTime(e.End) == TimeOnly.MinValue)
-                last = last.AddDays(-1);
+            // An event ending exactly at midnight belongs to the previous day and runs to its very end.
+            var endsAtMidnight = !e.IsAllDay && last > first && TimeOnly.FromDateTime(e.End) == TimeOnly.MinValue;
+            if (endsAtMidnight) last = last.AddDays(-1);
 
             for (var d = first < from ? from : first; d <= last && d <= to; d = d.AddDays(1))
             {
                 if (e.IsAllDay)
                 {
-                    result.Add(new SampleEvent(e.Title, d, TimeOnly.MinValue, TimeOnly.MinValue, true, e.Calendar.Palette, e.Id));
+                    result.Add(new SampleEvent(e.Title, d, TimeOnly.MinValue, TimeOnly.MinValue, true, e.Palette, e.Id, e.Location, e.Description));
                     continue;
                 }
                 var start = d == first ? TimeOnly.FromDateTime(e.Start) : TimeOnly.MinValue;
-                var end = d == last ? TimeOnly.FromDateTime(e.End) : new TimeOnly(23, 59);
-                result.Add(new SampleEvent(e.Title, d, start, end, false, e.Calendar.Palette, e.Id));
+                var end = d != last || endsAtMidnight ? new TimeOnly(23, 59) : TimeOnly.FromDateTime(e.End);
+                result.Add(new SampleEvent(e.Title, d, start, end, false, e.Palette, e.Id, e.Location, e.Description));
             }
         }
         return result;
     }
+
+    /// <summary>Every stored event once, on its first day, regardless of date. Used by search.</summary>
+    public IReadOnlyList<SampleEvent> GetAll() => _events.Select(e =>
+        new SampleEvent(e.Title, DateOnly.FromDateTime(e.Start),
+            e.IsAllDay ? TimeOnly.MinValue : TimeOnly.FromDateTime(e.Start),
+            e.IsAllDay ? TimeOnly.MinValue : TimeOnly.FromDateTime(e.End),
+            e.IsAllDay, e.Palette, e.Id, e.Location, e.Description)).ToList();
 }
 
 public sealed class CompositeEventSource(params ISampleEventSource[] sources) : ISampleEventSource
 {
     public IReadOnlyList<SampleEvent> GetEvents(DateOnly from, DateOnly to) =>
         sources.SelectMany(s => s.GetEvents(from, to)).ToList();
+}
+
+/// <summary>Identifies a generated sample event. Samples have no ids, so a moved one is hidden by its content.</summary>
+public sealed record SampleKey(string Title, DateOnly Date, int StartMinutes, int EndMinutes, bool IsAllDay, int Palette)
+{
+    public static SampleKey Of(SampleEvent e) =>
+        new(e.Title, e.Date, (int)e.Start.ToTimeSpan().TotalMinutes, (int)e.End.ToTimeSpan().TotalMinutes, e.IsAllDay, e.Palette);
+
+    public static SampleKey Of(ViewModels.EventItem e) =>
+        new(e.Title, e.Date, e.StartMinutes, e.EndMinutes, e.IsAllDay, e.Palette);
+}
+
+/// <summary>Sample data minus the events the user has since moved (which now live in the in-memory store).</summary>
+public sealed class SuppressedSampleSource(ISampleEventSource inner, ISet<SampleKey> hidden) : ISampleEventSource
+{
+    public IReadOnlyList<SampleEvent> GetEvents(DateOnly from, DateOnly to) =>
+        hidden.Count == 0 ? inner.GetEvents(from, to) : inner.GetEvents(from, to).Where(e => !hidden.Contains(SampleKey.Of(e))).ToList();
 }

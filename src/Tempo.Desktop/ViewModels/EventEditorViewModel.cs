@@ -28,7 +28,8 @@ public sealed class EventEditorViewModel : ViewModelBase
     private TimeSpan _span = TimeSpan.FromHours(1);
     private CalendarOption _calendar;
     private ReminderOption _reminder;
-
+    private bool _loading;
+    private int? _colorOverride;
     public EventEditorViewModel(InMemoryEventStore store, Action<DateTime> saved, Func<DateTime>? now = null)
     {
         _store = store;
@@ -46,6 +47,7 @@ public sealed class EventEditorViewModel : ViewModelBase
         ];
         _calendar = Calendars[0];
         _reminder = Reminders[3];
+        Swatches = ColorSwatch.CreateAll(PickColor);
         _save = new RelayCommand(Save, () => CanSave);
         SaveCommand = _save;
         CancelCommand = new RelayCommand(Close);
@@ -72,8 +74,37 @@ public sealed class EventEditorViewModel : ViewModelBase
 
     public string Location { get => _location; set => Set(ref _location, value); }
     public string Description { get => _description; set => Set(ref _description, value); }
-    public CalendarOption SelectedCalendar { get => _calendar; set { if (value is not null) Set(ref _calendar, value); } }
+    public CalendarOption SelectedCalendar
+    {
+        get => _calendar;
+        set
+        {
+            if (value is null || !Set(ref _calendar, value)) return;
+            // A new calendar brings its own colour unless the user picks one afterwards.
+            if (!_loading) { _colorOverride = null; SyncSwatches(); }
+        }
+    }
+
     public ReminderOption SelectedReminder { get => _reminder; set { if (value is not null) Set(ref _reminder, value); } }
+
+    public IReadOnlyList<ColorSwatch> Swatches { get; }
+
+    /// <summary>The id of the event written by the last successful save.</summary>
+    public Guid? LastSavedId { get; private set; }
+
+    public bool IsEditing => _editingId is not null;
+
+    private void PickColor(int index)
+    {
+        _colorOverride = index == _calendar.Palette ? null : index;
+        SyncSwatches();
+    }
+
+    private void SyncSwatches()
+    {
+        var current = _colorOverride ?? _calendar.Palette;
+        foreach (var s in Swatches) s.IsSelected = s.Index == current;
+    }
 
     public bool IsAllDay
     {
@@ -135,6 +166,7 @@ public sealed class EventEditorViewModel : ViewModelBase
     public void Open(DateOnly date)
     {
         _editingId = null;
+        OnChanged(nameof(IsEditing));
         ResetFields(date);
         IsOpen = true;
     }
@@ -147,7 +179,11 @@ public sealed class EventEditorViewModel : ViewModelBase
         Title = e.Title;
         Location = e.Location;
         Description = e.Description;
+        _loading = true;
         SelectedCalendar = Calendars.FirstOrDefault(c => c == e.Calendar) ?? e.Calendar;
+        _loading = false;
+        _colorOverride = e.ColorIndex;
+        SyncSwatches();
         SelectedReminder = Reminders.FirstOrDefault(r => r == e.Reminder) ?? e.Reminder;
         IsAllDay = e.IsAllDay;
         StartDate = e.Start.Date;
@@ -158,6 +194,7 @@ public sealed class EventEditorViewModel : ViewModelBase
         _syncing = false;
         Revalidate();
         _editingId = e.Id;
+        OnChanged(nameof(IsEditing));
         IsOpen = true;
     }
 
@@ -236,9 +273,10 @@ public sealed class EventEditorViewModel : ViewModelBase
         var start = _isAllDay ? _startDate!.Value.Date : Start;
         var end = _isAllDay ? _endDate!.Value.Date : End;
         var saved = new UserEvent(_title.Trim(), start, end, _isAllDay, _calendar,
-            _location.Trim(), _description.Trim(), _reminder);
-        if (_editingId is { } id) _store.Replace(saved with { Id = id });
-        else _store.Add(saved);
+            _location.Trim(), _description.Trim(), _reminder) { ColorIndex = _colorOverride };
+        var id = _editingId ?? saved.Id;
+        _store.Replace(saved with { Id = id });
+        LastSavedId = id;
         Close();
         _saved(start);
     }

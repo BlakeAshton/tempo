@@ -56,6 +56,26 @@
           </Grid>
 
           <Grid ColumnDefinitions="88,*">
+            <StackPanel Classes="field-label-row"><local:Icon Kind="Pin" Size="16" /><TextBlock Classes="field-label" Text="Colour" /></StackPanel>
+            <ItemsControl Grid.Column="1" ItemsSource="{Binding Swatches}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ColorSwatch">
+                  <Button Classes="swatch" Command="{Binding PickCommand}"
+                          ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}">
+                    <Grid Width="26" Height="26">
+                      <Ellipse Classes="ring" Classes.selected="{Binding IsSelected}" Width="26" Height="26" StrokeThickness="2" Stroke="{Binding Accent}" />
+                      <Ellipse Width="16" Height="16" Fill="{Binding Accent}" />
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Grid>
+
+          <Grid ColumnDefinitions="88,*">
             <StackPanel Classes="field-label-row"><local:Icon Kind="Day" Size="16" /><TextBlock Classes="field-label" Text="All-day" /></StackPanel>
             <ToggleSwitch Grid.Column="1" Classes="field" IsChecked="{Binding IsAllDay}"
                           OnContent="" OffContent="" HorizontalAlignment="Left" />

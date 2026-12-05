@@ -5,9 +5,9 @@ namespace Tempo.Desktop.ViewModels;
 public enum ShortcutAction
 {
     NewEvent, Search, Today, OpenSettings,
-    DayView, WeekView, MonthView, YearView,
+    DayView, WeekView, MonthView, YearView, AgendaView,
     Previous, Next,
-    Escape, Delete, OpenSelected,
+    Escape, Delete, OpenSelected, Duplicate,
 }
 
 public sealed record ShortcutDefinition(ShortcutAction Action, Key Key, KeyModifiers Modifiers, string Label, string Group)
@@ -52,17 +52,19 @@ public static class Shortcuts
         new(ShortcutAction.Search, Key.F, Ctrl, "Search events", "General"),
         new(ShortcutAction.Today, Key.T, Ctrl, "Jump to today", "General"),
         new(ShortcutAction.OpenSettings, Key.OemComma, Ctrl, "Open settings", "General"),
-        new(ShortcutAction.Escape, Key.Escape, None, "Close popup or clear selection", "General"),
+        new(ShortcutAction.Escape, Key.Escape, None, "Close popup, cancel drag or clear selection", "General"),
 
         new(ShortcutAction.DayView, Key.D1, Ctrl, "Day view", "Views"),
         new(ShortcutAction.WeekView, Key.D2, Ctrl, "Week view", "Views"),
         new(ShortcutAction.MonthView, Key.D3, Ctrl, "Month view", "Views"),
         new(ShortcutAction.YearView, Key.D4, Ctrl, "Year view", "Views"),
+        new(ShortcutAction.AgendaView, Key.D5, Ctrl, "Agenda view", "Views"),
 
         new(ShortcutAction.Previous, Key.Left, None, "Previous period", "Navigation"),
         new(ShortcutAction.Next, Key.Right, None, "Next period", "Navigation"),
 
-        new(ShortcutAction.OpenSelected, Key.Enter, None, "Open selected event", "Events"),
+        new(ShortcutAction.OpenSelected, Key.Enter, None, "Edit selected event", "Events"),
+        new(ShortcutAction.Duplicate, Key.D, Ctrl, "Duplicate selected event", "Events"),
         new(ShortcutAction.Delete, Key.Delete, None, "Delete selected event", "Events"),
     ];
 
@@ -81,6 +83,7 @@ public static class Shortcuts
         CalendarViewMode.Day => ShortcutAction.DayView,
         CalendarViewMode.Week => ShortcutAction.WeekView,
         CalendarViewMode.Month => ShortcutAction.MonthView,
+        CalendarViewMode.Agenda => ShortcutAction.AgendaView,
         _ => ShortcutAction.YearView,
     };
 }
@@ -106,6 +109,12 @@ public sealed class ShortcutDispatcher(MainViewModel vm)
     {
         if (Shortcuts.Find(key, modifiers) is not { } shortcut) return false;
 
+        // A drag in flight owns the keyboard: Esc cancels it, nothing else may change the calendar underneath it.
+        if (vm.IsDragging)
+        {
+            if (shortcut.Action == ShortcutAction.Escape) vm.CancelDrag();
+            return true;
+        }
         // While a popup is open it owns the keyboard: only Esc (and Enter on a confirmation) are global.
         if (vm.HasOverlay)
         {
@@ -137,11 +146,13 @@ public sealed class ShortcutDispatcher(MainViewModel vm)
             case ShortcutAction.WeekView: vm.SelectView(CalendarViewMode.Week); return true;
             case ShortcutAction.MonthView: vm.SelectView(CalendarViewMode.Month); return true;
             case ShortcutAction.YearView: vm.SelectView(CalendarViewMode.Year); return true;
+            case ShortcutAction.AgendaView: vm.SelectView(CalendarViewMode.Agenda); return true;
             case ShortcutAction.Previous: vm.Move(-1); return true;
             case ShortcutAction.Next: vm.Move(1); return true;
             case ShortcutAction.Escape: return vm.ClearSelection();
             case ShortcutAction.Delete: return vm.RequestDeleteSelected();
             case ShortcutAction.OpenSelected: return vm.OpenSelected();
+            case ShortcutAction.Duplicate: return vm.DuplicateSelected();
             default: return false;
         }
     }

@@ -149,17 +149,16 @@ public class ShortcutTests
     }
 
     [Fact]
-    public void Sample_events_are_read_only()
+    public void Sample_events_can_be_opened_like_any_other()
     {
         var (vm, keys) = Create();
         Ctrl(keys, Key.D2);
         var sample = ((CalendarPageViewModel)vm.CurrentPage).WeekDays
             .SelectMany(d => d.Timed.Concat(d.AllDay)).First(e => e.OwnerId is null);
         sample.SelectCommand.Execute(null);
-        Assert.False(Press(keys, Key.Delete));
-        Assert.False(Press(keys, Key.Enter));
-        Assert.False(vm.Confirm.IsOpen);
-        Assert.False(vm.Editor.IsOpen);
+        Assert.True(Press(keys, Key.Enter));
+        Assert.True(vm.Editor.IsOpen);
+        Assert.Equal(sample.Title, vm.Editor.Title);
     }
 
     [Fact]

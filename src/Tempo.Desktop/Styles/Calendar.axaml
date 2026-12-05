@@ -96,6 +96,123 @@
     <Setter Property="FontSize" Value="10.5" />
     <Setter Property="Opacity" Value="0.75" />
   </Style>
+
+  <!-- Agenda: date rail on the left, a soft glass group of events on the right. -->
+  <Style Selector="Button.agenda-day">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="Margin" Value="0,2,12,0" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="Root" Background="Transparent" CornerRadius="{DynamicResource RadiusMd}" Padding="10,8">
+          <Border.Transitions>
+            <Transitions><BrushTransition Property="Background" Duration="0:0:0.15" /></Transitions>
+          </Border.Transitions>
+          <ContentPresenter Content="{TemplateBinding Content}" HorizontalContentAlignment="Left" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Button.agenda-day:pointerover /template/ Border#Root">
+    <Setter Property="Background" Value="{DynamicResource AccentTintBrush}" />
+  </Style>
+  <Style Selector="Button.agenda-day:focus-visible /template/ Border#Root">
+    <Setter Property="Background" Value="{DynamicResource AccentTintBrush}" />
+  </Style>
+  <Style Selector="TextBlock.agenda-date">
+    <Setter Property="FontSize" Value="18" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+  </Style>
+  <Style Selector="Button.agenda-day.today TextBlock.agenda-date">
+    <Setter Property="Foreground" Value="{DynamicResource ActionBrush}" />
+  </Style>
+  <Style Selector="Border.today-pill">
+    <Setter Property="Background" Value="{DynamicResource ActionBrush}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusPill}" />
+    <Setter Property="Padding" Value="8,1" />
+    <Setter Property="Margin" Value="0,4,0,0" />
+  </Style>
+  <Style Selector="Border.today-pill > TextBlock">
+    <Setter Property="FontSize" Value="10.5" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+  </Style>
+  <Style Selector="Border.agenda-group">
+    <Setter Property="Padding" Value="8" />
+    <Setter Property="Margin" Value="0,0,0,4" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusLg}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
+    <Setter Property="Background" Value="{DynamicResource GlassSubtleBrush}" />
+  </Style>
+  <Style Selector="Border.agenda-group.today">
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentSoftBrush}" />
+    <Setter Property="Background" Value="{DynamicResource AccentTintBrush}" />
+  </Style>
+  <Style Selector="Button.event.agenda-row">
+    <Setter Property="VerticalAlignment" Value="Top" />
+  </Style>
+  <Style Selector="TextBlock.agenda-title">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+  <Style Selector="TextBlock.agenda-time">
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="Opacity" Value="0.8" />
+  </Style>
+  <Style Selector="Border.all-day-tag">
+    <Setter Property="Background" Value="{DynamicResource GlassSubtleBrush}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusPill}" />
+    <Setter Property="Padding" Value="9,2" />
+  </Style>
+  <Style Selector="Border.all-day-tag > TextBlock">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+  </Style>
+  <!-- Drag and drop: dimmed source, tinted drop target, floating preview, resize grips. -->
+  <Style Selector="Button.event.dragging"><Setter Property="Opacity" Value="0.4" /></Style>
+  <Style Selector="Border.drag-target">
+    <Setter Property="Background" Value="{DynamicResource AccentTintBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentSoftBrush}" />
+    <Setter Property="BorderThickness" Value="1.5" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSm}" />
+  </Style>
+  <Style Selector="Border.drag-ghost">
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ActionBrush}" />
+    <Setter Property="BorderThickness" Value="1.5" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSm}" />
+    <Setter Property="BoxShadow" Value="{DynamicResource ShadowFloat}" />
+    <Setter Property="Opacity" Value="0.96" />
+  </Style>
+  <Style Selector="Border.drag-ghost-fill">
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+  <Style Selector="Border.resize-handle">
+    <Setter Property="Height" Value="9" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Cursor" Value="SizeNorthSouth" />
+  </Style>
+  <Style Selector="Border.grip">
+    <Setter Property="Width" Value="22" />
+    <Setter Property="Height" Value="3" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource ActionBrush}" />
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="Transitions">
+      <Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.15" Easing="CubicEaseOut" /></Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Border.grip.selected"><Setter Property="Opacity" Value="0.45" /></Style>
+  <Style Selector="Border.resize-handle:pointerover > Border.grip"><Setter Property="Opacity" Value="0.7" /></Style>
+
   <!-- Sidebar mini-calendar. -->
   <Style Selector="Border.mini-calendar">
     <Setter Property="Background" Value="{DynamicResource GlassSubtleBrush}" />

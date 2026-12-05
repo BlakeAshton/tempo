@@ -23,3 +23,25 @@ av-indicator pill on the selected item, and fields ease their focus fill. When W
 # Keyboard shortcuts
 
 All shortcuts live in ViewModels/Shortcuts.cs (Shortcuts.All, Tips for tooltips). MainWindow forwards key presses to ShortcutDispatcher with a context (text input / focused button). While an overlay is open only Esc (and Enter on the confirm dialog) is handled. Bare keys are ignored in text inputs. Sample events are read-only; Delete and Enter apply to user-created events. The reference is shown in Settings (Ctrl+,).
+
+## Drag and drop
+
+- Pointer delta is snapped to the Settings interval (5/10/15/30/60 min, default 15), so there is no jump at drag start.
+- A press becomes a drag only after 4px of movement; plain clicks still select.
+- Esc cancels; nothing is written until drop. Resize handles exist on timed events in Day/Week.
+- Moving a sample event saves an editable in-memory copy and hides the original.
+
+## Event editing
+
+- Click selects; double-click or Enter opens the editor; right-click opens a glass context menu (Edit, Duplicate, Delete, colour swatches, calendar list). Ctrl+D duplicates.
+- Delete always asks for confirmation. Colour is per event (null follows the calendar); changing calendar resets it.
+- Sample events become editable in-memory copies on first change, and deleting one hides it.
+- All actions go through `IEventActions` so Month, Week and Day behave identically.
+
+## Search
+
+Ctrl+F or the toolbar opens a frosted-glass overlay. Multi-term, case-insensitive AND matching across title, location and notes over the in-memory events only (samples within ±1 year of the viewed date, user events at any date). Matches are highlighted by `HighlightedText`; titles rank first. Esc closes; the clear button resets the query. Selecting a result navigates to its date.
+
+## Agenda view
+
+Ctrl+5 shows 30 consecutive dates from the viewed date (Previous/Next page by 30 days). Each date has a rail (weekday, date, Today pill; click opens Day view) and a glass group of events: all-day first, then by time, with colour bar, location and time or an All day tag. Empty days read 'No events'. Rows reuse the event gestures (click selects, double-click or Enter opens details, right-click menu); dragging is disabled.

@@ -13,14 +13,28 @@
           <local:Icon Kind="Search" Size="20" Foreground="{DynamicResource TertiaryTextBrush}" Margin="0,0,12,0" />
           <TextBox x:Name="QueryBox" Grid.Column="1" Classes="title-input" Text="{Binding Query}"
                    Watermark="Search events" AutomationProperties.Name="Search events" />
-          <Button Grid.Column="2" Classes="glass-button icon" Command="{Binding CloseCommand}"
-                  ToolTip.Tip="Close (Esc)" AutomationProperties.Name="Close search">
-            <local:Icon Kind="Close" Size="16" />
-          </Button>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+            <Button Classes="glass-button icon" Command="{Binding ClearCommand}" IsVisible="{Binding HasQuery}"
+                    ToolTip.Tip="Clear search" AutomationProperties.Name="Clear search">
+              <local:Icon Kind="Close" Size="14" />
+            </Button>
+            <Button Classes="glass-button icon" Command="{Binding CloseCommand}"
+                    ToolTip.Tip="Close (Esc)" AutomationProperties.Name="Close search">
+              <local:Icon Kind="Close" Size="16" />
+            </Button>
+          </StackPanel>
         </Grid>
         <Border DockPanel.Dock="Top" Classes="divider" Margin="24,0" />
-        <TextBlock DockPanel.Dock="Top" Text="{Binding EmptyText}" IsVisible="{Binding ShowEmpty}"
-                   Classes="caption" Margin="28,22,28,24" />
+        <StackPanel DockPanel.Dock="Top" IsVisible="{Binding ShowEmpty}" Spacing="6" HorizontalAlignment="Center" Margin="28,36,28,40">
+          <Border Width="64" Height="64" CornerRadius="32" Background="{DynamicResource AccentTintBrush}" HorizontalAlignment="Center" Margin="0,0,0,10">
+            <local:Icon Kind="Search" Size="28" Foreground="{DynamicResource ActionBrush}" />
+          </Border>
+          <TextBlock Text="{Binding EmptyText}" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center"
+                     Foreground="{DynamicResource PrimaryTextBrush}" />
+          <TextBlock Text="{Binding EmptyHint}" Classes="caption" HorizontalAlignment="Center" TextAlignment="Center" />
+        </StackPanel>
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding ResultCountText}" Classes="caption" IsVisible="{Binding !ShowEmpty}"
+                   Margin="28,0,28,14" />
         <ListBox x:Name="ResultList" Classes="glass-list" ItemsSource="{Binding Results}"
                  SelectedItem="{Binding SelectedResult}" MaxHeight="360" Margin="12,8,12,12"
                  IsVisible="{Binding !ShowEmpty}">
@@ -29,10 +43,14 @@
               <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
                 <Border Width="4" Height="28" CornerRadius="2" Background="{Binding Accent}" VerticalAlignment="Center" />
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                  <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
-                  <TextBlock Text="{Binding DateText}" Classes="caption" />
+                  <local:HighlightedText Runs="{Binding TitleRuns}" TextTrimming="CharacterEllipsis" />
+                  <local:HighlightedText Runs="{Binding DetailRuns}" Classes="caption" TextTrimming="CharacterEllipsis"
+                                         IsVisible="{Binding HasDetail}" />
                 </StackPanel>
-                <TextBlock Grid.Column="2" Text="{Binding TimeText}" Classes="caption" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
+                  <TextBlock Text="{Binding DateText}" Classes="caption" HorizontalAlignment="Right" />
+                  <TextBlock Text="{Binding TimeText}" Classes="caption" HorizontalAlignment="Right" />
+                </StackPanel>
               </Grid>
             </DataTemplate>
           </ListBox.ItemTemplate>
