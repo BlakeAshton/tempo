@@ -1,45 +1,66 @@
-﻿# TEMPO - Time, without the friction.
+﻿<div align="center">
 
-Open-source (Apache-2.0), Windows-first calendar built with C#, .NET 10 and Avalonia.
+# TEMPO
 
-> **Work in progress.** The desktop UI is a design prototype running on in-memory sample data. Persistence and sync are not wired to the UI yet. See [CHANGELOG](CHANGELOG.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
+**Time, without the friction.**
 
-![Month view](docs/screenshots/month.png)
+A calm, frosted-glass calendar for Windows, built with C#, .NET 10 and Avalonia.
 
-## Current features (UI)
-- Light lavender, frosted-glass design system (tokens, glass components, vector icon set): [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)
-- Month and Week views with sample events, all-day events, overlap handling, hover and selection states
-- Sidebar with view navigation and a Monday-first mini-calendar (today, selection, event dots)
-- New-event popover (in-memory only): title, dates/times, all-day, calendar, location, description, reminder
-- Event search (Ctrl+F) and a Settings shortcuts reference
-- Centralised keyboard shortcuts: Ctrl+N/F/T, Ctrl+1-4, arrows, Esc, Enter, Delete (with confirmation)
-- Reduced-motion aware transitions and press/focus feedback
+![.NET 10](https://img.shields.io/badge/.NET-10-6C4FD8?style=flat-square)
+![Avalonia](https://img.shields.io/badge/Avalonia-11-6C4FD8?style=flat-square)
+![License](https://img.shields.io/badge/license-Apache--2.0-6C4FD8?style=flat-square)
+![Status](https://img.shields.io/badge/status-work%20in%20progress-B8A6F0?style=flat-square)
 
-| Week | New event |
-|---|---|
-| ![Week](docs/screenshots/week.png) | ![New event](docs/screenshots/new-event.png) |
-| ![Search](docs/screenshots/search.png) | ![Shortcuts](docs/screenshots/shortcuts.png) |
+<img src="docs/screenshots/month.png" alt="TEMPO Month view" width="860">
 
-## Not yet done
-Day and Year views (placeholders), recurrence, persistence wiring, sync, ICS, notifications, sharing.
+</div>
 
-## Build and test
-Requires the .NET 10 SDK.
+> **Work in progress.** The desktop UI runs on in-memory sample data. Persistence and sync are not wired to it yet. See the [CHANGELOG](CHANGELOG.md) and [roadmap](docs/ROADMAP.md).
 
-```
+## Highlights
+
+- **Five views:** Day, Week, Month, Year and Agenda, with overlap-aware event layout.
+- **Frosted-glass design system:** soft lavender light theme, tokens, vector icons and restrained motion that respects reduced-motion settings. See [DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md).
+- **Direct manipulation:** drag to reschedule, resize to change duration, Esc to cancel.
+- **Full event editing:** double-click to edit, right-click menu, duplicate, recolour, move between calendars, delete with confirmation.
+- **Global search:** Ctrl+F across titles, locations and notes, with highlighted matches.
+- **Keyboard first:** Ctrl+N / F / T, Ctrl+1-5 for views, arrows, Esc, Enter, Delete.
+- **Responsive:** adapts from 1000x600 up to large displays.
+
+## Gallery
+
+| Week | Year |
+|:---:|:---:|
+| <img src="docs/screenshots/week.png" width="420"> | <img src="docs/screenshots/year.png" width="420"> |
+| **Agenda** | **Search** |
+| <img src="docs/screenshots/agenda.png" width="420"> | <img src="docs/screenshots/search.png" width="420"> |
+| **New event** | **Shortcuts** |
+| <img src="docs/screenshots/new-event.png" width="420"> | <img src="docs/screenshots/shortcuts.png" width="420"> |
+
+## Getting started
+
+Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+
+```powershell
 dotnet restore Tempo.slnx
 dotnet build Tempo.slnx -c Release
 dotnet test Tempo.slnx -c Release
 dotnet run --project src/Tempo.Desktop
-dotnet run -c Release --project benchmarks/Tempo.Benchmarks -- --filter "*"
 ```
 
-## Layout
-`src/` subsystems, `tests/` xUnit projects, `benchmarks/` BenchmarkDotNet. Dependency rules: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+## Project layout
 
-## Implemented in milestone 1
-Solution and project boundaries, enforced dependency rules, domain models (calendar, event, date-only vs zoned timing), SQLite persistence with migrations, Avalonia shell with Day/Week/Month/Year navigation (placeholder pages), light/dark theme resources, tests, benchmark baseline, CI.
+| Path | Purpose |
+|---|---|
+| `src/` | Subsystems: domain, persistence (SQLite), desktop UI |
+| `tests/` | xUnit projects, including architecture rules |
+| `benchmarks/` | BenchmarkDotNet baseline |
+| `docs/` | [Architecture](docs/ARCHITECTURE.md), [design system](docs/DESIGN_SYSTEM.md), [roadmap](docs/ROADMAP.md) |
 
-## Not implemented yet
-Calendar layouts, recurrence, in-memory state engine, sync (client, protocol, server), ICS, notifications, sharing. These are empty project boundaries.
+## Not yet built
 
+Recurrence, persistence wiring in the UI, sync, ICS import/export, notifications and sharing.
+
+## License
+
+Apache-2.0.
