@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tempo.Desktop.ViewModels"
+             xmlns:local="using:Tempo.Desktop.Views"
+             x:Class="Tempo.Desktop.Views.SearchView"
+             x:DataType="vm:SearchViewModel"
+             IsVisible="False">
+  <Grid>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border x:Name="Card" Classes="popover" MaxWidth="560" VerticalAlignment="Top" Margin="20,80,20,32">
+      <DockPanel>
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" Margin="24,18,16,12">
+          <local:Icon Kind="Search" Size="20" Foreground="{DynamicResource TertiaryTextBrush}" Margin="0,0,12,0" />
+          <TextBox x:Name="QueryBox" Grid.Column="1" Classes="title-input" Text="{Binding Query}"
+                   Watermark="Search events" AutomationProperties.Name="Search events" />
+          <Button Grid.Column="2" Classes="glass-button icon" Command="{Binding CloseCommand}"
+                  ToolTip.Tip="Close (Esc)" AutomationProperties.Name="Close search">
+            <local:Icon Kind="Close" Size="16" />
+          </Button>
+        </Grid>
+        <Border DockPanel.Dock="Top" Classes="divider" Margin="24,0" />
+        <TextBlock DockPanel.Dock="Top" Text="{Binding EmptyText}" IsVisible="{Binding ShowEmpty}"
+                   Classes="caption" Margin="28,22,28,24" />
+        <ListBox x:Name="ResultList" Classes="glass-list" ItemsSource="{Binding Results}"
+                 SelectedItem="{Binding SelectedResult}" MaxHeight="360" Margin="12,8,12,12"
+                 IsVisible="{Binding !ShowEmpty}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:SearchResult">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                <Border Width="4" Height="28" CornerRadius="2" Background="{Binding Accent}" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding DateText}" Classes="caption" />
+                </StackPanel>
+                <TextBlock Grid.Column="2" Text="{Binding TimeText}" Classes="caption" VerticalAlignment="Center" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Border>
+  </Grid>
+</UserControl>

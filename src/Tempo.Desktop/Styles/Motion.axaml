@@ -1,0 +1,109 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:Tempo.Desktop.Views">
+  <!--
+    Motion language. Easing is CubicEaseOut everywhere; durations come from three steps:
+    press 0.09s, hover/focus 0.15-0.18s, enter/exit 0.22-0.26s. Only opacity, colour and
+    transforms animate, so nothing triggers layout.
+  -->
+
+  <!-- Press feedback: a barely-there squeeze on every glass button. -->
+  <Style Selector="Button.glass-button">
+    <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.15" />
+        <BrushTransition Property="Foreground" Duration="0:0:0.15" />
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.09" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Button.glass-button:pressed">
+    <Setter Property="RenderTransform" Value="scale(0.97)" />
+  </Style>
+
+  <!-- Event chips: soft settle when pressed. -->
+  <Style Selector="Button.event:pressed /template/ Border#Root">
+    <Setter Property="Opacity" Value="0.85" />
+  </Style>
+  <Style Selector="Button.event /template/ Border#Root">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.18" Easing="CubicEaseOut" />
+        <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.18" Easing="CubicEaseOut" />
+        <DoubleTransition Property="Opacity" Duration="0:0:0.09" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <!-- Sidebar indicator: a slim purple pill that fades and grows in on the selected item. -->
+  <Style Selector="Border.nav-indicator">
+    <Setter Property="Width" Value="3" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="Margin" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource ActionBrush}" />
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="RenderTransform" Value="scaleY(0.4)" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.2" Easing="CubicEaseOut" />
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.22" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Border.nav-indicator.selected">
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="RenderTransform" Value="scaleY(1)" />
+  </Style>
+  <Style Selector="ListBox.segmented Border.nav-indicator">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+
+  <!-- Focus: fields ease their fill and border instead of snapping. -->
+  <Style Selector="TextBox.field /template/ Border#PART_BorderElement">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.15" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="ComboBox.field /template/ Border#Background">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.15" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <!-- Page change: new calendar content fades in and rises a few pixels. Opacity/transform only. -->
+  <Style Selector="UserControl.page-enter">
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="RenderTransform" Value="translateY(8px)" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.24" Easing="CubicEaseOut" />
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.26" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="UserControl.page-enter.in">
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="RenderTransform" Value="translateY(0px)" />
+  </Style>
+
+  <!-- Windows "Show animations" off: drop every transition. Declared last so it wins on specificity and order. -->
+  <Style Selector="Window.reduce-motion :is(Control)">
+    <Setter Property="Transitions" Value="{x:Null}" />
+  </Style>
+  <Style Selector="Window.reduce-motion :is(Control) /template/ :is(Control)">
+    <Setter Property="Transitions" Value="{x:Null}" />
+  </Style>
+  <Style Selector="Window.reduce-motion Border.nav-indicator, Window.reduce-motion Border.popover">
+    <Setter Property="Transitions" Value="{x:Null}" />
+  </Style>
+</Styles>

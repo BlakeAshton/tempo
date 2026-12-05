@@ -1,0 +1,159 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Reusable glass form controls and the popover surface. Tokens only; no hard-coded palette. -->
+
+  <!-- Popover: layered glass card that fades and rises in. Add the "open" class to show it. -->
+  <Style Selector="Border.popover">
+    <Setter Property="Background" Value="{DynamicResource GlassPopoverBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GlassBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusLg}" />
+    <Setter Property="BoxShadow" Value="{DynamicResource ShadowPopover}" />
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="RenderTransformOrigin" Value="50%,0%" />
+    <Setter Property="RenderTransform" Value="translateY(14px) scale(0.97)" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.22" Easing="CubicEaseOut" />
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.26" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Border.popover.open">
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="RenderTransform" Value="translateY(0px) scale(1)" />
+  </Style>
+  <Style Selector="Border.scrim">
+    <Setter Property="Background" Value="{DynamicResource ScrimBrush}" />
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="Transitions">
+      <Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.22" /></Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Border.scrim.open">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+
+  <!-- Keycap chip for the shortcuts reference. -->
+  <Style Selector="Border.keycap">
+    <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSm}" />
+    <Setter Property="MinWidth" Value="26" />
+    <Setter Property="Padding" Value="8,3" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+  </Style>
+
+  <!-- Field label. -->
+  <Style Selector="TextBlock.field-label">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
+    <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="StackPanel.field-label-row">
+    <Setter Property="Orientation" Value="Horizontal" />
+    <Setter Property="Spacing" Value="8" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource TertiaryTextBrush}" />
+  </Style>
+  <Style Selector="StackPanel.field-label-row TextBlock.field-label">
+    <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+  </Style>
+
+  <!-- Soft inset field shared by TextBox, ComboBox and CalendarDatePicker. -->
+  <Style Selector="TextBox.field, ComboBox.field, CalendarDatePicker.field">
+    <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusSm}" />
+    <Setter Property="Padding" Value="12,8" />
+    <Setter Property="MinHeight" Value="38" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Style.Resources>
+      <SolidColorBrush x:Key="TextControlBackground" Color="{DynamicResource FieldColor}" />
+      <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="{DynamicResource FieldHoverColor}" />
+      <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="{DynamicResource FieldFocusColor}" />
+      <SolidColorBrush x:Key="TextControlBorderBrush" Color="{DynamicResource HairlineColor}" />
+      <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="{DynamicResource HairlineColor}" />
+      <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="{DynamicResource LavenderColor}" />
+      <SolidColorBrush x:Key="ComboBoxBackground" Color="{DynamicResource FieldColor}" />
+      <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="{DynamicResource FieldHoverColor}" />
+      <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="{DynamicResource FieldHoverColor}" />
+      <SolidColorBrush x:Key="ComboBoxBackgroundFocused" Color="{DynamicResource FieldFocusColor}" />
+      <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="{DynamicResource HairlineColor}" />
+      <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="{DynamicResource HairlineColor}" />
+      <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="{DynamicResource LavenderColor}" />
+      <SolidColorBrush x:Key="ComboBoxBorderBrushFocused" Color="{DynamicResource LavenderColor}" />
+    </Style.Resources>
+  </Style>
+  <Style Selector="TextBox.field">
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ComboBox.field">
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBox.field.multiline">
+    <Setter Property="AcceptsReturn" Value="True" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Height" Value="84" />
+    <Setter Property="VerticalContentAlignment" Value="Top" />
+  </Style>
+
+  <!-- Large borderless title input. -->
+  <Style Selector="TextBox.title-input">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0,6" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeHeading}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Style.Resources>
+      <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
+      <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
+      <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
+      <SolidColorBrush x:Key="TextControlBorderBrush" Color="Transparent" />
+      <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="Transparent" />
+      <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="Transparent" />
+      <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="{DynamicResource PrimaryTextColor}" />
+      <SolidColorBrush x:Key="TextControlForegroundFocused" Color="{DynamicResource PrimaryTextColor}" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="{DynamicResource TertiaryTextColor}" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="{DynamicResource TertiaryTextColor}" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="{DynamicResource TertiaryTextColor}" />
+      <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
+    </Style.Resources>
+  </Style>
+
+  <Style Selector="TextBox.title-input /template/ TextBlock#PART_Watermark">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeHeading}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <Style Selector="ToggleSwitch.field">
+    <Style.Resources>
+      <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="{DynamicResource ActionColor}" />
+      <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="{DynamicResource ActionHoverColor}" />
+      <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="{DynamicResource ActionHoverColor}" />
+    </Style.Resources>
+  </Style>
+
+  <Style Selector="Border.divider">
+    <Setter Property="Height" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource HairlineBrush}" />
+  </Style>
+
+  <Style Selector="TextBlock.error">
+    <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
+  </Style>
+
+  <Style Selector="Button.glass-button.primary:disabled /template/ ContentPresenter">
+    <Setter Property="Opacity" Value="0.4" />
+  </Style>
+
+  <!-- Secondary toolbar action: lavender-tinted pill that stays quieter than the primary Today button. -->
+  <Style Selector="Button.glass-button.new-event /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentTintBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentDeepBrush}" />
+  </Style>
+</Styles>

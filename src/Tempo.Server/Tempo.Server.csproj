@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../Tempo.Domain/Tempo.Domain.csproj" />
+    <ProjectReference Include="../Tempo.Sync.Protocol/Tempo.Sync.Protocol.csproj" />
+  </ItemGroup>
+</Project>

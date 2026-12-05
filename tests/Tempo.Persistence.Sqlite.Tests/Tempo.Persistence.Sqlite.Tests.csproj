@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><IsPackable>false</IsPackable><IsTestProject>true</IsTestProject></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Tempo.Domain/Tempo.Domain.csproj" />
+    <ProjectReference Include="../../src/Tempo.Application/Tempo.Application.csproj" />
+    <ProjectReference Include="../../src/Tempo.Persistence.Sqlite/Tempo.Persistence.Sqlite.csproj" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+  <ItemGroup><Using Include="Xunit" /></ItemGroup>
+</Project>

@@ -1,0 +1,171 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tempo.Desktop.ViewModels"
+             xmlns:views="using:Tempo.Desktop.Views"
+             x:Class="Tempo.Desktop.Views.CalendarPageView"
+             x:DataType="vm:CalendarPageViewModel">
+  <Grid>
+    <!-- Day / Year placeholder -->
+    <StackPanel IsVisible="{Binding IsPlaceholder}" Margin="32" Spacing="6">
+      <TextBlock Classes="title" Text="{Binding Title}" />
+      <TextBlock Classes="subtitle" Text="{Binding Subtitle}" />
+    </StackPanel>
+
+    <!-- Month -->
+    <Grid IsVisible="{Binding IsMonth}" RowDefinitions="Auto,*">
+      <ItemsControl Grid.Row="0" ItemsSource="{Binding WeekdayHeaders}" Margin="0,16,0,8">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="x:String">
+            <TextBlock Classes="caption" Text="{Binding}" Margin="20,0" LetterSpacing="0.8" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <ItemsControl Grid.Row="1" ItemsSource="{Binding MonthCells}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><UniformGrid Columns="7" Rows="6" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:MonthCell">
+            <Border Classes="day-cell" Classes.weekend="{Binding IsWeekend}" Classes.today="{Binding IsToday}"
+                    Classes.outside="{Binding !InMonth}" ClipToBounds="True" Padding="8,6">
+              <StackPanel Spacing="3">
+                <Border Classes="day-badge" Classes.today="{Binding IsToday}" Margin="2,0,0,2">
+                  <TextBlock Text="{Binding DayNumber}" />
+                </Border>
+                <ItemsControl ItemsSource="{Binding VisibleEvents}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><StackPanel Spacing="2" /></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:EventItem">
+                      <Button Classes="event chip" Classes.selected="{Binding IsSelected}"
+                              Background="{Binding Fill}" Command="{Binding SelectCommand}">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                          <Border Classes="event-bar" Background="{Binding Accent}" />
+                          <TextBlock Grid.Column="1" Classes="event-title" Text="{Binding Title}"
+                                     Foreground="{Binding TextBrush}" Margin="6,0" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="2" Classes="event-time" Text="{Binding ShortTime}"
+                                     Foreground="{Binding TextBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        </Grid>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Classes="caption" IsVisible="{Binding HasMore}" Text="{Binding MoreText}" Margin="6,0,0,0" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Grid>
+
+    <!-- Week -->
+    <Grid IsVisible="{Binding IsWeek}" RowDefinitions="Auto,*">
+      <Grid Grid.Row="0" RowDefinitions="Auto,Auto" Margin="0,12,0,0">
+      <Grid ColumnDefinitions="64,*">
+        <ItemsControl Grid.Column="1" ItemsSource="{Binding WeekDays}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:DayColumn">
+              <StackPanel Spacing="4" Margin="12,0,0,12">
+                <TextBlock Classes="caption" Text="{Binding Weekday}" LetterSpacing="0.8" />
+                <Border Classes="day-badge" Classes.today="{Binding IsToday}">
+                  <TextBlock Text="{Binding DayNumber}" FontSize="16" />
+                </Border>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Grid>
+      <Grid Grid.Row="1" ColumnDefinitions="64,*" IsVisible="{Binding HasAllDay}" Margin="0,0,0,10">
+        <TextBlock Classes="caption" Text="ALL DAY" HorizontalAlignment="Right" Margin="0,3,10,0" />
+        <ItemsControl Grid.Column="1" ItemsSource="{Binding WeekDays}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:DayColumn">
+              <ItemsControl ItemsSource="{Binding AllDay}" Margin="6,0,2,0">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:EventItem">
+                    <Button Classes="event chip" Classes.selected="{Binding IsSelected}" Margin="0,0,0,2"
+                            Background="{Binding Fill}" Command="{Binding SelectCommand}">
+                      <Grid ColumnDefinitions="Auto,*">
+                        <Border Classes="event-bar" Background="{Binding Accent}" />
+                        <TextBlock Grid.Column="1" Classes="event-title" Text="{Binding Title}"
+                                   Foreground="{Binding TextBrush}" Margin="6,0" VerticalAlignment="Center" />
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Grid>
+      </Grid>
+      <Border Grid.Row="1" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,1,0,0">
+        <ScrollViewer Name="WeekScroller" VerticalScrollBarVisibility="Auto">
+          <Grid ColumnDefinitions="64,*">
+            <ItemsControl Grid.Column="0" ItemsSource="{Binding Hours}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <Border Height="56">
+                    <TextBlock Classes="caption" Text="{Binding}" HorizontalAlignment="Right" Margin="0,-7,10,0" />
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <ItemsControl Grid.Column="1" ItemsSource="{Binding WeekDays}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:DayColumn">
+                  <Grid>
+                    <Border Classes="day-cell" Classes.weekend="{Binding IsWeekend}" Classes.today="{Binding IsToday}"
+                            Padding="0" BorderThickness="1,0,0,0" />
+                    <ItemsControl ItemsSource="{Binding HourSlots}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:Int32">
+                          <Border Height="56" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,0,0,1" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ItemsControl ItemsSource="{Binding Timed}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><views:DayEventsPanel /></ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:EventItem">
+                          <Button Classes="event" Classes.selected="{Binding IsSelected}"
+                                  Background="{Binding Fill}" Command="{Binding SelectCommand}">
+                            <Grid ColumnDefinitions="Auto,*">
+                              <Border Classes="event-bar" Background="{Binding Accent}" />
+                              <StackPanel Grid.Column="1" Margin="7,4,6,2" Spacing="1">
+                                <TextBlock Classes="event-title" Text="{Binding Title}" Foreground="{Binding TextBrush}" />
+                                <TextBlock Classes="event-time" Text="{Binding TimeText}" Foreground="{Binding TextBrush}"
+                                           IsVisible="{Binding ShowTimeLine}" TextTrimming="CharacterEllipsis" />
+                              </StackPanel>
+                            </Grid>
+                          </Button>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Border IsVisible="{Binding IsToday}" Margin="{Binding NowMargin}" VerticalAlignment="Top"
+                            Height="2" CornerRadius="1" Background="{DynamicResource NowLineBrush}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Grid>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

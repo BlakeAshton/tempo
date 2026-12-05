@@ -1,0 +1,26 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Tempo.Domain/Tempo.Domain.csproj" />
+    <Project Path="src/Tempo.Application/Tempo.Application.csproj" />
+    <Project Path="src/Tempo.Calendar/Tempo.Calendar.csproj" />
+    <Project Path="src/Tempo.Recurrence/Tempo.Recurrence.csproj" />
+    <Project Path="src/Tempo.State/Tempo.State.csproj" />
+    <Project Path="src/Tempo.Persistence.Sqlite/Tempo.Persistence.Sqlite.csproj" />
+    <Project Path="src/Tempo.Sync.Protocol/Tempo.Sync.Protocol.csproj" />
+    <Project Path="src/Tempo.Sync.Client/Tempo.Sync.Client.csproj" />
+    <Project Path="src/Tempo.Diagnostics/Tempo.Diagnostics.csproj" />
+    <Project Path="src/Tempo.ImportExport/Tempo.ImportExport.csproj" />
+    <Project Path="src/Tempo.Notifications/Tempo.Notifications.csproj" />
+    <Project Path="src/Tempo.Server/Tempo.Server.csproj" />
+    <Project Path="src/Tempo.Desktop/Tempo.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Tempo.Domain.Tests/Tempo.Domain.Tests.csproj" />
+    <Project Path="tests/Tempo.Persistence.Sqlite.Tests/Tempo.Persistence.Sqlite.Tests.csproj" />
+    <Project Path="tests/Tempo.Desktop.Tests/Tempo.Desktop.Tests.csproj" />
+    <Project Path="tests/Tempo.Architecture.Tests/Tempo.Architecture.Tests.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/Tempo.Benchmarks/Tempo.Benchmarks.csproj" />
+  </Folder>
+</Solution>

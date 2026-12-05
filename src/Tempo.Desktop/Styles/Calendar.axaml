@@ -1,0 +1,150 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Shared calendar-surface styles used by Day, Week, Month and Year views. -->
+  <Style Selector="Border.day-cell">
+    <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,1,1" />
+    <Setter Property="Padding" Value="10,8" />
+  </Style>
+  <Style Selector="Border.day-cell.weekend">
+    <Setter Property="Background" Value="{DynamicResource WeekendTintBrush}" />
+  </Style>
+  <Style Selector="Border.day-cell.today">
+    <Setter Property="Background" Value="{DynamicResource TodayTintBrush}" />
+  </Style>
+  <Style Selector="Border.day-cell.outside">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+  <Style Selector="Border.day-cell">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.15" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Border.day-cell:pointerover">
+    <Setter Property="Background" Value="{DynamicResource AccentTintBrush}" />
+  </Style>
+
+  <Style Selector="Border.day-badge">
+    <Setter Property="Width" Value="30" />
+    <Setter Property="Height" Value="30" />
+    <Setter Property="CornerRadius" Value="15" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+  <Style Selector="Border.day-badge.today">
+    <Setter Property="Background" Value="{DynamicResource ActionBrush}" />
+    <Setter Property="BoxShadow" Value="{DynamicResource ShadowSoft}" />
+  </Style>
+  <Style Selector="Border.day-badge > TextBlock">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="FontWeight" Value="Medium" />
+  </Style>
+  <Style Selector="Border.day-badge.today > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <!-- Event chip/block: tinted fill, soft hover lift, purple outline when selected. -->
+  <Style Selector="Button.event">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="Root" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource RadiusSm}"
+                BorderThickness="1.5" BorderBrush="Transparent" ClipToBounds="True">
+          <Border.Transitions>
+            <Transitions>
+              <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+              <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.15" />
+            </Transitions>
+          </Border.Transitions>
+          <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Button.event:pointerover /template/ Border#Root">
+    <Setter Property="BoxShadow" Value="{DynamicResource ShadowSoft}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentSoftBrush}" />
+  </Style>
+  <Style Selector="Button.event.selected /template/ Border#Root">
+    <Setter Property="BorderBrush" Value="{DynamicResource ActionBrush}" />
+    <Setter Property="BoxShadow" Value="{DynamicResource ShadowSoft}" />
+  </Style>
+  <Style Selector="Button.event.chip">
+    <Setter Property="Height" Value="20" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+  </Style>
+  <Style Selector="Border.event-bar">
+    <Setter Property="Width" Value="3" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="Margin" Value="4,4,0,4" />
+  </Style>
+  <Style Selector="TextBlock.event-title">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+  <Style Selector="TextBlock.event-time">
+    <Setter Property="FontSize" Value="10.5" />
+    <Setter Property="Opacity" Value="0.75" />
+  </Style>
+  <!-- Sidebar mini-calendar. -->
+  <Style Selector="Border.mini-calendar">
+    <Setter Property="Background" Value="{DynamicResource GlassSubtleBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GlassBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource RadiusMd}" />
+    <Setter Property="Padding" Value="8" />
+  </Style>
+  <Style Selector="Button.glass-button.icon.mini">
+    <Setter Property="Width" Value="26" />
+    <Setter Property="Height" Value="26" />
+  </Style>
+  <Style Selector="Button.mini-day">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Height" Value="30" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid Background="Transparent">
+          <Border Name="Disc" Width="28" Height="28" CornerRadius="14" Background="{TemplateBinding Background}">
+            <Border.Transitions>
+              <Transitions><BrushTransition Property="Background" Duration="0:0:0.15" /></Transitions>
+            </Border.Transitions>
+          </Border>
+          <TextBlock Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" FontSize="12"
+                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+          <Border Name="Dot" Width="4" Height="4" CornerRadius="2" Opacity="0" Margin="0,0,0,1"
+                  HorizontalAlignment="Center" VerticalAlignment="Bottom" Background="{DynamicResource AccentBrush}" />
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Button.mini-day.outside"><Setter Property="Foreground" Value="{DynamicResource TertiaryTextBrush}" /></Style>
+  <Style Selector="Button.mini-day:pointerover /template/ Border#Disc"><Setter Property="Background" Value="{DynamicResource AccentTintBrush}" /></Style>
+  <Style Selector="Button.mini-day.today">
+    <Setter Property="Foreground" Value="{DynamicResource ActionBrush}" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+  <Style Selector="Button.mini-day.today /template/ Border#Disc"><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" /></Style>
+  <Style Selector="Button.mini-day.selected">
+    <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+  </Style>
+  <Style Selector="Button.mini-day.selected /template/ Border#Disc"><Setter Property="Background" Value="{DynamicResource ActionBrush}" /></Style>
+  <Style Selector="Button.mini-day.has-events /template/ Border#Dot"><Setter Property="Opacity" Value="1" /></Style>
+  <Style Selector="Button.mini-day.selected /template/ Border#Dot"><Setter Property="Background" Value="{DynamicResource OnAccentBrush}" /></Style>
+  <Style Selector="Button.mini-day:focus-visible /template/ Border#Disc">
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="BorderThickness" Value="1.5" />
+  </Style>
+</Styles>

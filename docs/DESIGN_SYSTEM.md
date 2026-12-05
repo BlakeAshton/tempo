@@ -1,0 +1,25 @@
+# Design System
+
+Light only, soft lavender, frosted glass, spacious, generous radii, restrained motion. Gradients are limited to an extremely subtle window backdrop; depth comes from translucent layers, hairlines and soft shadows.
+
+Files (`src/Tempo.Desktop/Styles/`): `Tempo.axaml` (tokens + typography classes), `Glass.axaml` (glass surfaces, buttons, list/segmented controls), `Calendar.axaml` (day cells and day badges shared by Day/Week/Month/Year). Always reference tokens via `DynamicResource`; the app pins the Light theme variant.
+
+Tokens: lavender `AccentBrush`/`AccentSoftBrush`/`AccentTintBrush` for tints; stronger purple `ActionBrush`/`ActionHoverBrush` reserved for selected states and primary actions; text `PrimaryTextBrush`/`SecondaryTextBrush`/`TertiaryTextBrush`; glass `GlassBrush`/`GlassStrongBrush`/`GlassSubtleBrush`/`GlassBorderBrush`; calendar `HairlineBrush`/`WeekendTintBrush`/`TodayTintBrush`/`NowLineBrush`; radii `RadiusSm/Md/Lg/Pill`; shadows `ShadowSoft/ShadowFloat`; type sizes `FontSizeCaption/Body/Heading/Display`.
+
+Components: `Border.glass` (+ `.strong`, `.pill`), `Button.glass-button` (+ `.primary`, `.icon`), `ListBox.glass-list` (+ `.segmented`), `Border.day-cell` (+ `.weekend`, `.today`, `.outside`), `Border.day-badge` (+ `.today`). New calendar views should reuse these rather than add styling.
+
+Typography: Inter (Avalonia.Fonts.Inter); classes `display`, `title`, `subtitle`, `caption`. Motion: 150–180 ms brush transitions on hover/selection only.
+
+
+Events: muted per-calendar colours in `EventPalette` (lilac, sage, rose, sky, apricot, slate); event chips and blocks use the shared event styles in `Calendar.axaml`. Sample events (`Sample/SampleEventSource.cs`) are visual-development data only.
+
+Forms and popovers (`Forms.axaml`): `Border.popover` (+ `.open` to show; fades and rises in ~250 ms) over `Border.scrim`, `TextBox.field` / `ComboBox.field` / `CalendarDatePicker.field` (soft inset glass fields), `TextBox.title-input`, `TextBox.multiline`, `ToggleSwitch.field`, `TextBlock.field-label`, `TextBlock.error`, `Border.divider`. Tokens added: `GlassPopoverBrush`, `FieldBrush`, `ScrimBrush`, `ErrorBrush`, `ShadowPopover`, plus `*Color` twins for brushes that control themes override. The new-event popover (`Views/EventEditorView`) keeps its title and actions pinned and scrolls the fields on short windows. Events it creates live in `State/InMemoryEventStore` for the running session only (no persistence or sync). Shortcuts: Ctrl+N opens, Esc cancels, Ctrl+Enter saves.
+
+Icons (Styles/Icons.axaml, Views/Icon.cs): one outline set on a 24-unit grid, round caps and joins, 1.7 stroke, no icon-font or package dependency. Use <views:Icon Kind="Plus" Size="18" />; the glyph resolves the Icon{Kind} geometry and takes its colour from the inherited foreground, so hover and selected states recolour it automatically. Add a glyph by defining one StreamGeometry in Icons.axaml. Icon-only buttons use Button.glass-button.icon and must set both ToolTip.Tip and AutomationProperties.Name.
+
+Motion (Styles/Motion.axaml, Views/Motion.cs): CubicEaseOut throughout; press 0.09s, hover/focus 0.15-0.18s, enter/exit 0.22-0.26s. Only opacity, colour and transforms animate (no layout). Calendar pages fade and rise 8px on navigation (page-enter/in classes), glass buttons squeeze to 0.97 when pressed, the sidebar shows a purple 
+av-indicator pill on the selected item, and fields ease their focus fill. When Windows 'Show animations' is off, Motion.Reduced adds educe-motion to the window, which clears every transition and skips the page fade.
+
+# Keyboard shortcuts
+
+All shortcuts live in ViewModels/Shortcuts.cs (Shortcuts.All, Tips for tooltips). MainWindow forwards key presses to ShortcutDispatcher with a context (text input / focused button). While an overlay is open only Esc (and Enter on the confirm dialog) is handled. Bare keys are ignored in text inputs. Sample events are read-only; Delete and Enter apply to user-created events. The reference is shown in Settings (Ctrl+,).

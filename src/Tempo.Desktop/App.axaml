@@ -1,0 +1,21 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tempo.Desktop.ViewModels"
+             xmlns:views="using:Tempo.Desktop.Views"
+             x:Class="Tempo.Desktop.App"
+             RequestedThemeVariant="Light">
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://Tempo.Desktop/Styles/Tempo.axaml" />
+    <StyleInclude Source="avares://Tempo.Desktop/Styles/Glass.axaml" />
+    <StyleInclude Source="avares://Tempo.Desktop/Styles/Calendar.axaml" />
+    <StyleInclude Source="avares://Tempo.Desktop/Styles/Forms.axaml" />
+    <StyleInclude Source="avares://Tempo.Desktop/Styles/Icons.axaml" />
+    <StyleInclude Source="avares://Tempo.Desktop/Styles/Motion.axaml" />
+  </Application.Styles>
+  <Application.DataTemplates>
+    <DataTemplate DataType="vm:CalendarPageViewModel">
+      <views:CalendarPageView />
+    </DataTemplate>
+  </Application.DataTemplates>
+</Application>

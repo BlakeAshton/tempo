@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+BenchmarkDotNet.Artifacts/
+TestResults/
+*.db
+*.db-wal
+*.db-shm
+artifacts/

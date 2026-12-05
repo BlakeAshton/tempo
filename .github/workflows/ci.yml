@@ -1,0 +1,35 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet restore Tempo.slnx
+      - name: Dependency vulnerability audit (direct + transitive)
+        shell: pwsh
+        run: ./scripts/audit-deps.ps1
+      - run: dotnet build Tempo.slnx --no-restore -c Release
+      - run: dotnet test Tempo.slnx --no-build -c Release --logger "trx;LogFileName=results.trx"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: "**/TestResults/*.trx"
+  benchmarks-smoke:
+    # Compiles and dry-runs benchmarks only. Numbers from shared CI runners are not performance evidence.
+    runs-on: windows-latest
+    needs: build-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet run -c Release --project benchmarks/Tempo.Benchmarks -- --job Dry --filter "*"

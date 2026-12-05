@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tempo.Desktop.ViewModels"
+             x:Class="Tempo.Desktop.Views.ConfirmView"
+             x:DataType="vm:ConfirmViewModel"
+             IsVisible="False">
+  <Grid>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border x:Name="Card" Classes="popover" MaxWidth="400" VerticalAlignment="Center" Margin="20,32">
+      <StackPanel Margin="28,24,28,22" Spacing="6">
+        <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding Message}" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,18,0,0">
+          <Button Classes="glass-button" Content="Cancel" Command="{Binding CancelCommand}"
+                  ToolTip.Tip="Keep this event (Esc)" AutomationProperties.Name="Cancel" />
+          <Button x:Name="ConfirmButton" Classes="glass-button primary" Content="{Binding ConfirmText}"
+                  Command="{Binding AcceptCommand}" ToolTip.Tip="Confirm (Enter)" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

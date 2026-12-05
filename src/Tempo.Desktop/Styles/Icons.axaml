@@ -1,0 +1,36 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- TEMPO icon set: 24-unit grid, outline only, round caps/joins, drawn by Views/Icon at one stroke weight.
+       Add a glyph by defining "Icon{Name}" here and using <views:Icon Kind="Name" />. -->
+  <Styles.Resources>
+    <ResourceDictionary>
+      <StreamGeometry x:Key="IconChevronLeft">M15 5 L8 12 L15 19</StreamGeometry>
+      <StreamGeometry x:Key="IconChevronRight">M9 5 L16 12 L9 19</StreamGeometry>
+      <StreamGeometry x:Key="IconPlus">M12 5 V19 M5 12 H19</StreamGeometry>
+      <StreamGeometry x:Key="IconClose">M6 6 L18 18 M18 6 L6 18</StreamGeometry>
+      <StreamGeometry x:Key="IconCheck">M5 12.5 L10 17.5 L19 7</StreamGeometry>
+
+      <!-- Calendar family shares one frame so the four view icons read as a set. -->
+      <StreamGeometry x:Key="IconDay">M8 3 V6 M16 3 V6 M6 5.5 H18 A2 2 0 0 1 20 7.5 V18 A2 2 0 0 1 18 20 H6 A2 2 0 0 1 4 18 V7.5 A2 2 0 0 1 6 5.5 Z M4 10 H20 M12 15 H12.01</StreamGeometry>
+      <StreamGeometry x:Key="IconWeek">M8 3 V6 M16 3 V6 M6 5.5 H18 A2 2 0 0 1 20 7.5 V18 A2 2 0 0 1 18 20 H6 A2 2 0 0 1 4 18 V7.5 A2 2 0 0 1 6 5.5 Z M4 10 H20 M8 14 H16 M8 17 H13</StreamGeometry>
+      <StreamGeometry x:Key="IconMonth">M8 3 V6 M16 3 V6 M6 5.5 H18 A2 2 0 0 1 20 7.5 V18 A2 2 0 0 1 18 20 H6 A2 2 0 0 1 4 18 V7.5 A2 2 0 0 1 6 5.5 Z M4 10 H20 M4 15 H20 M10 10 V20 M15 10 V20</StreamGeometry>
+      <StreamGeometry x:Key="IconYear">M8 3 V6 M16 3 V6 M6 5.5 H18 A2 2 0 0 1 20 7.5 V18 A2 2 0 0 1 18 20 H6 A2 2 0 0 1 4 18 V7.5 A2 2 0 0 1 6 5.5 Z M4 10 H20 M8 13 H8.01 M12 13 H12.01 M16 13 H16.01 M8 16.5 H8.01 M12 16.5 H12.01 M16 16.5 H16.01</StreamGeometry>
+
+      <StreamGeometry x:Key="IconClock">M12 3.5 A8.5 8.5 0 1 1 11.99 3.5 Z M12 7.5 V12 L15 14</StreamGeometry>
+      <StreamGeometry x:Key="IconBell">M18 16 V11 A6 6 0 0 0 6 11 V16 L4.5 18 H19.5 Z M10 21 H14</StreamGeometry>
+      <StreamGeometry x:Key="IconPin">M12 21 C12 21 5 14.5 5 10 A7 7 0 0 1 19 10 C19 14.5 12 21 12 21 Z M12 7.5 A2.5 2.5 0 1 1 11.99 7.5 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconNotes">M5 7 H19 M5 12 H19 M5 17 H13</StreamGeometry>
+      <StreamGeometry x:Key="IconSearch">M11 4 A7 7 0 1 1 10.99 4 Z M16.2 16.2 L20 20</StreamGeometry>
+      <StreamGeometry x:Key="IconSettings">M4 8 H9 M15 8 H20 M12 5 A3 3 0 1 1 11.99 5 Z M4 16 H5 M11 16 H20 M8 13 A3 3 0 1 1 7.99 13 Z</StreamGeometry>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <!-- Soft hover for icon-only buttons; colour change comes from the shared glass-button states. -->
+  <Style Selector="Button.glass-button.icon">
+    <Setter Property="Width" Value="34" />
+    <Setter Property="Height" Value="34" />
+  </Style>
+  <Style Selector="Button.glass-button.icon:focus-visible /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentTintBrush}" />
+  </Style>
+</Styles>

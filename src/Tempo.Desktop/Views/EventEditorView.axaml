@@ -1,0 +1,125 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tempo.Desktop.ViewModels"
+             xmlns:st="using:Tempo.Desktop.State"
+             xmlns:sys="using:System"
+             xmlns:local="using:Tempo.Desktop.Views"
+             x:Class="Tempo.Desktop.Views.EventEditorView"
+             x:DataType="vm:EventEditorViewModel"
+             IsVisible="False">
+  <Grid>
+    <Border x:Name="Scrim" Classes="scrim" />
+
+    <!-- Title and actions stay pinned; only the fields scroll when the window is short. -->
+    <Border x:Name="Card" Classes="popover" MaxWidth="500" VerticalAlignment="Center" Margin="20,32">
+      <DockPanel>
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="28,20,20,0">
+          <TextBox x:Name="TitleBox" Classes="title-input" Text="{Binding Title}"
+                   Watermark="New event" MaxLength="120" />
+          <Button Grid.Column="1" Classes="glass-button icon" Command="{Binding CancelCommand}"
+                  VerticalAlignment="Top" Margin="8,4,0,0"
+                  ToolTip.Tip="Close (Esc)" AutomationProperties.Name="Close">
+            <local:Icon Kind="Close" Size="16" />
+          </Button>
+        </Grid>
+        <Border DockPanel.Dock="Top" Classes="divider" Margin="28,6,28,0" />
+
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right"
+                    Spacing="8" Margin="28,12,28,22">
+          <Button Classes="glass-button" Content="Cancel" Command="{Binding CancelCommand}"
+                  ToolTip.Tip="Discard this event (Esc)" AutomationProperties.Name="Cancel" />
+          <Button Classes="glass-button primary" Command="{Binding SaveCommand}" Padding="18,8"
+                  ToolTip.Tip="Save event (Ctrl+Enter)" AutomationProperties.Name="Save event">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <local:Icon Kind="Check" Size="16" />
+              <TextBlock Text="Save" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+        <Border DockPanel.Dock="Bottom" Classes="divider" Margin="28,0" />
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="14" Margin="28,16,28,16">
+          <Grid ColumnDefinitions="88,*">
+            <StackPanel Classes="field-label-row"><local:Icon Kind="Month" Size="16" /><TextBlock Classes="field-label" Text="Calendar" /></StackPanel>
+            <ComboBox Grid.Column="1" Classes="field" ItemsSource="{Binding Calendars}"
+                      SelectedItem="{Binding SelectedCalendar}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="st:CalendarOption">
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Ellipse Width="10" Height="10" Fill="{Binding Accent}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </Grid>
+
+          <Grid ColumnDefinitions="88,*">
+            <StackPanel Classes="field-label-row"><local:Icon Kind="Day" Size="16" /><TextBlock Classes="field-label" Text="All-day" /></StackPanel>
+            <ToggleSwitch Grid.Column="1" Classes="field" IsChecked="{Binding IsAllDay}"
+                          OnContent="" OffContent="" HorizontalAlignment="Left" />
+          </Grid>
+
+          <Grid ColumnDefinitions="88,*,Auto" ColumnSpacing="8">
+            <StackPanel Classes="field-label-row"><local:Icon Kind="Clock" Size="16" /><TextBlock Classes="field-label" Text="Starts" /></StackPanel>
+            <CalendarDatePicker Grid.Column="1" Classes="field" SelectedDate="{Binding StartDate}" />
+            <ComboBox Grid.Column="2" Classes="field" Width="124" IsVisible="{Binding ShowTimes}"
+                      ItemsSource="{Binding TimeSlots}" SelectedItem="{Binding StartTime}"
+                      MaxDropDownHeight="260">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="sys:TimeOnly">
+                  <TextBlock Text="{Binding, StringFormat={}{0:h:mm tt}}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </Grid>
+
+          <Grid ColumnDefinitions="88,*,Auto" ColumnSpacing="8">
+            <StackPanel Classes="field-label-row"><local:Icon Kind="Clock" Size="16" /><TextBlock Classes="field-label" Text="Ends" /></StackPanel>
+            <CalendarDatePicker Grid.Column="1" Classes="field" SelectedDate="{Binding EndDate}" />
+            <ComboBox Grid.Column="2" Classes="field" Width="124" IsVisible="{Binding ShowTimes}"
+                      ItemsSource="{Binding TimeSlots}" SelectedItem="{Binding EndTime}"
+                      MaxDropDownHeight="260">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="sys:TimeOnly">
+                  <TextBlock Text="{Binding, StringFormat={}{0:h:mm tt}}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </Grid>
+
+          <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding HasError}"
+                     TextWrapping="Wrap" Margin="88,-4,0,0" />
+
+          <Grid ColumnDefinitions="88,*">
+            <StackPanel Classes="field-label-row"><local:Icon Kind="Bell" Size="16" /><TextBlock Classes="field-label" Text="Reminder" /></StackPanel>
+            <ComboBox Grid.Column="1" Classes="field" ItemsSource="{Binding Reminders}"
+                      SelectedItem="{Binding SelectedReminder}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="st:ReminderOption">
+                  <TextBlock Text="{Binding Label}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </Grid>
+
+          <Border Classes="divider" />
+
+          <Grid ColumnDefinitions="88,*">
+            <StackPanel Classes="field-label-row"><local:Icon Kind="Pin" Size="16" /><TextBlock Classes="field-label" Text="Location" /></StackPanel>
+            <TextBox Grid.Column="1" Classes="field" Text="{Binding Location}"
+                     Watermark="Add location" MaxLength="200" />
+          </Grid>
+
+          <Grid ColumnDefinitions="88,*">
+            <StackPanel Classes="field-label-row" VerticalAlignment="Top" Margin="0,11,0,0"><local:Icon Kind="Notes" Size="16" /><TextBlock Classes="field-label" Text="Notes" /></StackPanel>
+            <TextBox Grid.Column="1" Classes="field multiline" Text="{Binding Description}"
+                     Watermark="Add notes" MaxLength="2000" />
+          </Grid>
+        </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+  </Grid>
+</UserControl>

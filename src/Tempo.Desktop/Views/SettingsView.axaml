@@ -1,0 +1,57 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tempo.Desktop.ViewModels"
+             xmlns:local="using:Tempo.Desktop.Views"
+             x:Class="Tempo.Desktop.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel"
+             IsVisible="False">
+  <Grid>
+    <Border x:Name="Scrim" Classes="scrim" />
+    <Border x:Name="Card" Classes="popover" MaxWidth="520" VerticalAlignment="Center" Margin="20,32">
+      <DockPanel>
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="28,20,20,0">
+          <TextBlock Text="Settings" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Classes="glass-button icon" Command="{Binding CloseCommand}"
+                  ToolTip.Tip="Close (Esc)" AutomationProperties.Name="Close settings">
+            <local:Icon Kind="Close" Size="16" />
+          </Button>
+        </Grid>
+        <Border DockPanel.Dock="Top" Classes="divider" Margin="28,12,28,0" />
+        <TextBlock DockPanel.Dock="Top" Text="KEYBOARD SHORTCUTS" Classes="caption" Margin="28,16,28,0" />
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <ItemsControl ItemsSource="{Binding ShortcutGroups}" Margin="28,8,28,24">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ShortcutGroup">
+                <StackPanel Margin="0,10,0,0" Spacing="2">
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="0,0,0,4" />
+                  <ItemsControl ItemsSource="{Binding Rows}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ShortcutRow">
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,5">
+                          <TextBlock Text="{Binding Label}" Foreground="{DynamicResource SecondaryTextBrush}"
+                                     VerticalAlignment="Center" />
+                          <ItemsControl Grid.Column="1" ItemsSource="{Binding Keys}">
+                            <ItemsControl.ItemsPanel>
+                              <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="x:String">
+                                <Border Classes="keycap">
+                                  <TextBlock Text="{Binding}" FontSize="12" FontWeight="Medium" />
+                                </Border>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+  </Grid>
+</UserControl>

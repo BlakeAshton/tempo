@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Tempo.Application/Tempo.Application.csproj" />
+    <ProjectReference Include="../Tempo.Sync.Protocol/Tempo.Sync.Protocol.csproj" />
+  </ItemGroup>
+</Project>
